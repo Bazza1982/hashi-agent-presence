@@ -1,0 +1,53 @@
+{
+  "schema_version": "ap-events/1.1",
+  "events": [
+    {
+      "id": "greet",
+      "label": "打招呼",
+      "label_en": "Greeting",
+      "label_ja": "ごあいさつ",
+      "weight": 1,
+      "cooldown_seconds": 1800,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "apty_greet.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "jet_boost",
+      "label": "加速喷气",
+      "label_en": "Jet boost",
+      "label_ja": "ジェット噴射",
+      "weight": 1,
+      "cooldown_seconds": 1800,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "apty_jet_boost.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    }
+  ]
+}

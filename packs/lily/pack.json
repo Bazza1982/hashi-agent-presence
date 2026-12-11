@@ -1,0 +1,26 @@
+{
+  "schema": "ap-pack/1.1",
+  "id": "lily",
+  "version": "1.0.6",
+  "ap_version_min": "1.7.2",
+  "kind": "simple",
+  "extends": null,
+  "name": {
+    "zh": "小蕾",
+    "en": "Lily",
+    "ja": "つぼみ"
+  },
+  "description": {
+    "zh": "固定场景简化角色包；含新增五种日常小动作、既有随机事件、触发反馈、语音回复和通话画面。",
+    "en": "Standalone fixed-scene companion with five new everyday gestures, existing random events, voice replies and call visuals.",
+    "ja": "5つの日常のしぐさ、既存のランダム動作、反応、音声返信と通話映像を備えた固定シーンのキャラクターパック。"
+  },
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "location": "LILY_STUDY",
+  "boot": {
+    "greeting_simple": "show_dress"
+  }
+}

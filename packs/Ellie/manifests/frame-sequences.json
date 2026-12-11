@@ -1,0 +1,604 @@
+{
+  "schema": "ap-frames/1",
+  "width": 1672,
+  "height": 941,
+  "anchor": "frames/wide_master.png",
+  "scene": "idle",
+  "speech": "reply_speech",
+  "sequences": {
+    "idle": {
+      "playback": "loop",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 500
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 500
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/idle_08_inhale.png",
+          "hold_ms": 1100
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/idle_02_half_blink.png",
+          "hold_ms": 70
+        },
+        {
+          "file": "frames/idle_03_closed.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/idle_02_half_blink.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 500
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/idle_08_inhale.png",
+          "hold_ms": 950
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/idle_05_glance_down.png",
+          "hold_ms": 1100
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 500
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/idle_08_inhale.png",
+          "hold_ms": 1250
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/idle_02_half_blink.png",
+          "hold_ms": 70
+        },
+        {
+          "file": "frames/idle_03_closed.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/idle_02_half_blink.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 400
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 500
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/idle_08_inhale.png",
+          "hold_ms": 1000
+        },
+        {
+          "file": "frames/breath_blend_2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/breath_blend_1.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/idle_02_half_blink.png",
+          "hold_ms": 70
+        },
+        {
+          "file": "frames/idle_03_closed.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/idle_02_half_blink.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/idle_10_glance_up.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 650
+        }
+      ],
+      "audio": {
+        "file": "audio/tokyo_room_air.wav",
+        "gain": 1
+      }
+    },
+    "coffee": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/coffee_01_reach.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/coffee_02_lift.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/coffee_03_sip.png",
+          "hold_ms": 1700
+        },
+        {
+          "file": "frames/coffee_02_lift.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/coffee_01_reach.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 1800
+        }
+      ]
+    },
+    "reading": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/reading_01_read.png",
+          "hold_ms": 1800
+        },
+        {
+          "file": "frames/reading_02_lift_page.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/reading_03_turn_page.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/reading_01_read.png",
+          "hold_ms": 1800
+        },
+        {
+          "file": "frames/reading_02_lift_page.png",
+          "hold_ms": 400
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 650
+        }
+      ]
+    },
+    "stretch": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/stretch_01_prepare.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/stretch_02_stretch.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/stretch_02_stretch.png",
+          "hold_ms": 1600
+        },
+        {
+          "file": "frames/stretch_01_prepare.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/stretch_05_settle.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 1800
+        }
+      ]
+    },
+    "window": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/window_01_look_up.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/window_02_turn.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/window_02_turn.png",
+          "hold_ms": 2200
+        },
+        {
+          "file": "frames/window_01_look_up.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 1800
+        }
+      ]
+    },
+    "hair": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/hair_01_raise_hand.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/hair_02_adjust.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/hair_01_raise_hand.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 550
+        }
+      ]
+    },
+    "notes": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/notes_01_take_pen.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/notes_02_write.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/notes_03_pause.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/notes_01_take_pen.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 550
+        }
+      ]
+    },
+    "thinking": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/thinking_01_pause.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/thinking_02_gaze.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/thinking_03_nod.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 900
+        }
+      ]
+    },
+    "greet": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/greeting_01_notice.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/greeting_02_lift_hand.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/greeting_03_wave_a.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/greeting_04_wave_b.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/greeting_02_lift_hand.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 900
+        }
+      ]
+    },
+    "reply_speech": {
+      "playback": "loop",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/voice_reply_02_speaking_a.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/voice_reply_03_speaking_b.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 550
+        }
+      ]
+    },
+    "phone_listen": {
+      "playback": "hold",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 200
+        },
+        {
+          "file": "frames/phone_01_notice.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/phone_03_acknowledge.png",
+          "hold_ms": 300
+        },
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 400
+        }
+      ]
+    },
+    "phone_return": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 200
+        },
+        {
+          "file": "frames/phone_03_acknowledge.png",
+          "hold_ms": 300
+        },
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 200
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 650
+        }
+      ]
+    },
+    "text_feedback": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 150
+        },
+        {
+          "file": "frames/phone_01_notice.png",
+          "hold_ms": 400
+        },
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/incoming_text_03_acknowledge.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 1400
+        }
+      ]
+    },
+    "ptt_feedback": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 150
+        },
+        {
+          "file": "frames/phone_01_notice.png",
+          "hold_ms": 250
+        },
+        {
+          "file": "frames/phone_02_listen.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/wide_master.png",
+          "hold_ms": 450
+        }
+      ]
+    }
+  }
+}

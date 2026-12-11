@@ -1,0 +1,76 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-owned visual catalogue; no claim of HASHI /call deployment.",
+    "Never put call materials into random pools."
+  ],
+  "purpose": "call_transition_asset_library",
+  "phases": {
+    "simple": {
+      "enter": {
+        "path": "clips/lily_call_enter.mp4",
+        "sha256": "644c603ed17b03b8ccf0e09b3bab54a371f140903137e2423254ec44ab148a3d",
+        "source": "视频通话镜头推拉待机.mp4",
+        "source_sha256": "330680b5ca58a7dbff88a293d7fffd96c99ed202acbf360f76c124a49f2083f9",
+        "source_frames": [
+          0,
+          96
+        ],
+        "video_frames": 96,
+        "duration_seconds": 4.0,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "processing": {
+          "seam_blend_frames": 0,
+          "audio": "digital silence",
+          "audio_gain": 0.0,
+          "rms_db": -240.0,
+          "peak_db": -240.0
+        },
+        "poster": "posters/lily_call_enter_first.png",
+        "poster_sha256": "856189c123000aa82c1223a8c0f9faacfc415c63e8202038bc8716e286d4d02c",
+        "end_poster": "posters/lily_call_enter_last.png",
+        "end_poster_sha256": "f8f9fdc48faa3e487ff0a0c145a302d8b239b87c5a1eedf74af2fc15d647c04c",
+        "id": "call.enter.simple",
+        "phase": "simple",
+        "loop": false,
+        "muted": true,
+        "action": "enter"
+      },
+      "exit": {
+        "path": "clips/lily_call_exit.mp4",
+        "sha256": "6103c674f77534b3657772dd2a94b6d2088e85a1b8f270b15ff30b926ee124ab",
+        "source": "视频通话镜头推拉待机.mp4",
+        "source_sha256": "330680b5ca58a7dbff88a293d7fffd96c99ed202acbf360f76c124a49f2083f9",
+        "source_frames": [
+          240,
+          361
+        ],
+        "video_frames": 121,
+        "duration_seconds": 5.041667,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "processing": {
+          "seam_blend_frames": 0,
+          "audio": "digital silence",
+          "audio_gain": 0.0,
+          "rms_db": -240.0,
+          "peak_db": -240.0
+        },
+        "poster": "posters/lily_call_exit_first.png",
+        "poster_sha256": "6d7870c3ab279145fbcf5ed86f64a45fea6a6f2069c5884d1a98931ece7595f8",
+        "end_poster": "posters/lily_call_exit_last.png",
+        "end_poster_sha256": "0766617ad61232689b8c70d1f644e4553f723e4e2dc40a2d246e203c03458dca",
+        "id": "call.exit.simple",
+        "phase": "simple",
+        "loop": false,
+        "muted": true,
+        "action": "exit"
+      }
+    }
+  }
+}

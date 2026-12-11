@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Hashiko</RootNamespace>
+    <AssemblyName>AgentPresence</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AgentPresence.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Version>1.9.8</Version>
+    <Product>HASHI Agent Presence</Product>
+    <Title>HASHI Agent Presence</Title>
+    <Description>Your AI companion, brought to life.</Description>
+    <Company>HASHI</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Pipeline\player.html" />
+    <EmbeddedResource Include="Pipeline\image-sequence.js" />
+    <EmbeddedResource Include="Pipeline\live-surface.js" />
+    <EmbeddedResource Include="Pipeline\calendar-weather.js" />
+    <EmbeddedResource Include="Pipeline\system-resources.js" />
+    <EmbeddedResource Include="Pipeline\generic-pip.html" />
+    <EmbeddedResource Include="Pipeline\window-projection.css" />
+    <EmbeddedResource Include="i18n\strings.json" />
+    <EmbeddedResource Include="Assets\AgentPresence.ico" LogicalName="Hashiko.Assets.AgentPresence.ico" />
+    <Content Include="Assets\AgentPresence.ico" Link="AgentPresence.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+</Project>

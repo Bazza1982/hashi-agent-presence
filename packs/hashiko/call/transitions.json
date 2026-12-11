@@ -1,0 +1,144 @@
+{
+  "catalogue_version": 1,
+  "purpose": "call_transition_asset_library",
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "Available phases are declared explicitly; no cross-phase substitution.",
+    "Enter means putting on the headset; exit means removing it and returning to work.",
+    "Play once, muted. These clips are not random events.",
+    "This asset inventory does not activate a /call playback path."
+  ],
+  "phases": {
+    "day": {
+      "enter": {
+        "id": "call.enter.day",
+        "phase": "day",
+        "action": "enter",
+        "path": "clips/hashiko_call_enter_day.mp4",
+        "loop": false,
+        "muted": true,
+        "duration_seconds": 5.0,
+        "video_frames": 120,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "source_frames": [
+          0,
+          120
+        ],
+        "source_frames_end_exclusive": true,
+        "source_sha256": "0c09da6de4f80fee84f06bd34c3568dab8fb1f58d0dd7587f39af9976a554b11",
+        "sha256": "51da7f32a3fc1418a96f2ecc913e47505c369f2e0a778b3a8495202ded6c656e",
+        "processing": {
+          "encoder": "libx264 CRF16",
+          "audio": "digital silence, AAC 44.1kHz stereo"
+        },
+        "poster": "posters/hashiko_call_enter_day_first.png",
+        "poster_sha256": "b7cec63e9c1be4a22b27928dbad04334df5f8692f93a65bdd7c061f48770862a",
+        "end_poster": "posters/hashiko_call_enter_day_last.png",
+        "end_poster_sha256": "67c43ede99995008b85d79a35a55ee1439b5b2a76572325e9fbd6c77ef38c22f"
+      },
+      "exit": {
+        "id": "call.exit.day",
+        "phase": "day",
+        "action": "exit",
+        "path": "clips/hashiko_call_exit_day.mp4",
+        "loop": false,
+        "muted": true,
+        "duration_seconds": 5.041667,
+        "video_frames": 121,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "source_frames": [
+          120,
+          241
+        ],
+        "source_frames_end_exclusive": true,
+        "source_sha256": "0c09da6de4f80fee84f06bd34c3568dab8fb1f58d0dd7587f39af9976a554b11",
+        "sha256": "2759acc77bdf72e1291ed697a3d1fcd4b628376b8069dbd539df5f1ce63a11b6",
+        "processing": {
+          "encoder": "libx264 CRF16",
+          "audio": "digital silence, AAC 44.1kHz stereo"
+        },
+        "poster": "posters/hashiko_call_exit_day_first.png",
+        "poster_sha256": "b9c75531b2745ccfbf35b9dbf6edd08a73328370d0d7df8cff692a73c4ea3c72",
+        "end_poster": "posters/hashiko_call_exit_day_last.png",
+        "end_poster_sha256": "6da46f3c34fa4718b40a50e2290ee77b85bfa39ceeab1c29ec9e29521264b1bf"
+      }
+    },
+    "night": {
+      "enter": {
+        "id": "call.enter.night",
+        "phase": "night",
+        "action": "enter",
+        "path": "clips/hashiko_call_enter_night.mp4",
+        "loop": false,
+        "muted": true,
+        "duration_seconds": 7.5,
+        "video_frames": 180,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "source_frames": [
+          0,
+          180
+        ],
+        "source_frames_end_exclusive": true,
+        "source_sha256": "6f407cd0abef00ed18d3bf245cbbf7fb60b81b6329231df8f0b764745d5c225b",
+        "sha256": "ab63cc7a1d42dc0f742de9a2c75c1199714b2581debfb76deb903d275af3185d",
+        "processing": {
+          "encoder": "libx264 CRF16",
+          "audio": "digital silence, AAC 44.1kHz stereo"
+        },
+        "poster": "posters/hashiko_call_enter_night_first.png",
+        "poster_sha256": "573cb0a5c50f9d3122aaffca064bf14644177620edf818a2d72b97da355f6081",
+        "end_poster": "posters/hashiko_call_enter_night_last.png",
+        "end_poster_sha256": "87c269b7f3c58af8bbd93c08ff834aed5c545b256354800827ac515a32b5b34e"
+      },
+      "exit": {
+        "id": "call.exit.night",
+        "phase": "night",
+        "action": "exit",
+        "path": "clips/hashiko_call_exit_night.mp4",
+        "loop": false,
+        "muted": true,
+        "duration_seconds": 7.541667,
+        "video_frames": 181,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "source_frames": [
+          180,
+          361
+        ],
+        "source_frames_end_exclusive": true,
+        "source_sha256": "6f407cd0abef00ed18d3bf245cbbf7fb60b81b6329231df8f0b764745d5c225b",
+        "sha256": "ec4a6e553b5c23a7113b85f89a0e04623fc93ebaae1a7b604a861b08dbae874e",
+        "processing": {
+          "encoder": "libx264 CRF16",
+          "audio": "digital silence, AAC 44.1kHz stereo"
+        },
+        "poster": "posters/hashiko_call_exit_night_first.png",
+        "poster_sha256": "c9585343ddad41a39ae2aeebf5a490d4d439c5f69148b23f1e5c7614540ad6d2",
+        "end_poster": "posters/hashiko_call_exit_night_last.png",
+        "end_poster_sha256": "e35ba47df3991c5f98652c2947590716c03e3e67ac6038982502489db8f18448"
+      }
+    }
+  },
+  "sources": {
+    "day": {
+      "source_sha256": "0c09da6de4f80fee84f06bd34c3568dab8fb1f58d0dd7587f39af9976a554b11",
+      "video_frames": 241,
+      "split_frame": 120,
+      "split_seconds": 5.0
+    },
+    "night": {
+      "source_sha256": "6f407cd0abef00ed18d3bf245cbbf7fb60b81b6329231df8f0b764745d5c225b",
+      "video_frames": 361,
+      "split_frame": 180,
+      "split_seconds": 7.5
+    }
+  }
+}

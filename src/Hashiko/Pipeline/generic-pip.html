@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.open-meteo.com; img-src data:">
+<style>
+html,body {margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+#live-surface {position:absolute;inset:0;overflow:hidden;border-radius:0 0 8px 8px;pointer-events:none}
+#live-surface[data-generic-style="solid"] {background:#14222f}
+#live-surface[data-presentation="window"][data-theme="night"][data-generic-style="transparent"] {--projection-glow:transparent;--projection-shadow:rgba(0,0,0,.95)}
+#live-surface[data-presentation="window"][data-theme="night"][data-generic-style="transparent"] #live-surface-widget {text-shadow:0 1px 2px #000,0 0 1px #000}
+#live-surface-plane {position:absolute;left:0;top:0;width:1000px;height:800px;transform-origin:0 0;background:transparent}
+/* SHARED_WIDGET_STYLE */
+</style></head><body>
+<div id="live-surface" data-presentation="window" data-theme="night" data-generic-style="solid"><div id="live-surface-plane"></div></div>
+<script>
+/* SHARED_WIDGET_RUNTIME */
+var genericPip=(function(){
+ "use strict";
+ var plane=document.getElementById("live-surface-plane"),root=document.getElementById("live-surface");
+ var widget=null,stream="",options="",active=false,locale={language:"en",strings:{}};
+ function layout(){plane.style.transform="scale("+Math.min(innerWidth/1000,innerHeight/800)+")";}
+ addEventListener("resize",layout);layout();
+ function content(value){
+   value=value||{};var next=value.stream||"calendar-weather",key=JSON.stringify(value.options||{});
+   if(next!=="calendar-weather"&&next!=="system-resources")throw Error("Unknown generic PiP stream");
+   if(widget&&stream===next&&options===key)return;
+   if(widget&&stream!==next){widget.dispose();widget=null;}
+   stream=next;options=key;
+   if(!widget)widget=(stream==="system-resources"?SystemResources:CalendarWeather).create(plane);
+   widget.setLocale(locale);widget.configure(value.options);widget.root.style.display="block";widget.setActive(active);
+ }
+ return {
+  content:content,
+  setLocale:function(v){locale=v;if(widget)widget.setLocale(v);},
+  setStyle:function(v){root.dataset.genericStyle=v==="transparent"?"transparent":"solid";},
+  setActive:function(v){active=!!v;if(widget)widget.setActive(active);},
+  updateResources:function(v){return !!(widget&&stream==="system-resources"&&widget.update(v));},
+  clearPrivateWeatherCache:function(){
+    CalendarWeather.clearPrivateCache();
+    if(widget&&stream==="calendar-weather"){widget.dispose();widget=null;options="";}
+  },
+  state:function(){return {active:active,stream:stream,style:root.dataset.genericStyle,widget:widget?widget.state():null};}
+ };
+})();
+chrome.webview.postMessage("generic-ready");
+</script></body></html>

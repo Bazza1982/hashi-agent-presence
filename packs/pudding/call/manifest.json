@@ -1,0 +1,53 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-owned visual catalogue; no claim of HASHI /call deployment.",
+    "Never put call materials into random pools.",
+    "No supplied return action: exit is a generated dissolve, not reversed walking."
+  ],
+  "purpose": "call_idle_asset_library",
+  "phases": {
+    "simple": {
+      "path": "clips/pudding_call_idle.mp4",
+      "sha256": "ffa239101373596e8299637e928c942b6a890f6b8bc2285f53e1b06e56073311",
+      "source": "视频通话待机循环.mp4",
+      "source_sha256": "f761eb585dab9772f701da1a72bc31cd21c65fb500c143d2d5b85eee2057e546",
+      "source_frames": [
+        0,
+        240
+      ],
+      "video_frames": 232,
+      "duration_seconds": 9.666667,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "processing": {
+        "video_crf": 16,
+        "seam_blend_frames": 8,
+        "end_blend_frames": 0,
+        "ending_still_sha256": null,
+        "audio": "digital silence",
+        "audio_gain": 0.0,
+        "rms_db": -240.0,
+        "peak_db": -240.0,
+        "decoded_silence": true
+      },
+      "poster": "posters/pudding_call_idle_first.png",
+      "poster_sha256": "05466949280c101b67ef49937149779a82a4d02da1c9838da6dac59163de90ad",
+      "end_poster": "posters/pudding_call_idle_last.png",
+      "end_poster_sha256": "2e2478dc38a646bdac0639fb90cde694212ab2ee5bcca94adb123c983e500940",
+      "videotts_reference": "references/pudding_call_idle_512.png",
+      "reference_sha256": "6a991f70c9656a1ee7daaf144ea42e5986d8f71fe59c76451b435055364dbe19",
+      "reference_size": [
+        512,
+        288
+      ],
+      "id": "call.idle.simple",
+      "phase": "simple",
+      "loop": true,
+      "muted": true
+    }
+  }
+}

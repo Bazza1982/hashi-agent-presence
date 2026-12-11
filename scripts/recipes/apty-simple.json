@@ -1,0 +1,105 @@
+{
+  "schema": "ap-still-scene-pack-recipe/1",
+  "id": "apty",
+  "version": "1.0.0",
+  "ap_version_min": "1.8.1",
+  "name": {
+    "zh": "能仔",
+    "en": "Apty",
+    "ja": "アプティ"
+  },
+  "location": "APTY_LAB",
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "sources": [
+    {
+      "path": "人物卡.png",
+      "sha256": "1219f28ac0bbfe1999478aa82c7be3abdb1eb9845ad09cf12c7a0f4ebe7e53c8"
+    },
+    {
+      "path": "休眠母图.png",
+      "sha256": "5cdf75626ee28afa6603efb770b56deedbfea0303938f8465129952a9426773f"
+    },
+    {
+      "path": "基础循环母图.png",
+      "sha256": "3bfe69da4f1eb4ea9f57f14bc974796add313ef8d2b6764bc86de3633e8a6a59"
+    },
+    {
+      "path": "打招呼.mp4",
+      "sha256": "d4df7aa97297a1cb675d178b61566c8f08608290adf4df1ec98bc92a328b32df"
+    },
+    {
+      "path": "加速喷气.mp4",
+      "sha256": "9ab18867896b17d92c35c88b63013db39423b162e9ed5b428c75bcd937e50e09"
+    },
+    {
+      "path": "processed/apty_sleep_ambient.mp4",
+      "sha256": "e0b2d82161f577577a1515ac7d0716a22fcc9602a240960262906c5cf1e1d2ad"
+    },
+    {
+      "path": "processed/apty_sleep_ambient.png",
+      "sha256": "ad9b22e8b84b86e8ab1182d18b84b63dcb11e6d272765e5e9ffad99928fda274"
+    }
+  ],
+  "scene": {
+    "source": "processed/apty_sleep_ambient.mp4",
+    "poster": "processed/apty_sleep_ambient.png",
+    "method": "byte_copy",
+    "frames": 576,
+    "duration_seconds": 24
+  },
+  "boot": {
+    "greeting_simple": "greet"
+  },
+  "periodic": [
+    {
+      "id": "greet",
+      "label": "打招呼",
+      "label_en": "Greeting",
+      "label_ja": "ごあいさつ",
+      "source": "打招呼.mp4",
+      "source_frames": [
+        0,
+        240
+      ],
+      "transition_frames": 12,
+      "crf": 6,
+      "weight": 1,
+      "cooldown_seconds": 1800,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600
+    },
+    {
+      "id": "jet_boost",
+      "label": "加速喷气",
+      "label_en": "Jet boost",
+      "label_ja": "ジェット噴射",
+      "source": "加速喷气.mp4",
+      "source_frames": [
+        0,
+        240
+      ],
+      "transition_frames": 12,
+      "crf": 6,
+      "weight": 1,
+      "cooldown_seconds": 1800,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600
+    }
+  ],
+  "missing_capabilities": [
+    "voice_reply_animation",
+    "camera_call",
+    "phone_away",
+    "input_feedback"
+  ],
+  "notes": [
+    "Fixed sleep scene; keep the previously accepted ambient video byte-for-byte.",
+    "The full 240-frame original action is preceded and followed by 12-frame dissolves; no action frames discarded.",
+    "The greeting is a periodic action and the first action after startup or switching into Apty.",
+    "Names come from the inspected character card. APTY_LAB denotes its depicted virtual laboratory.",
+    "The character card is visual reference data, not HASHI Agent configuration."
+  ]
+}

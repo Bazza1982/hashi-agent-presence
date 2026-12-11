@@ -1,0 +1,410 @@
+{
+  "schema_version": "ap-events/1.1",
+  "events": [
+    {
+      "id": "smile",
+      "label": "微笑看镜头",
+      "label_en": "Smile at viewer",
+      "label_ja": "カメラに微笑む",
+      "weight": 3,
+      "cooldown_seconds": 480,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_smile.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "show_dress",
+      "label": "起身亮相 · 转一圈",
+      "label_en": "Stand up and twirl",
+      "label_ja": "立ってひと回り",
+      "weight": 1,
+      "cooldown_seconds": 1800,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_show_dress.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "drink_water",
+      "label": "喝水 · 小插曲",
+      "label_en": "Drink water and react",
+      "label_ja": "水を飲んでひと息",
+      "weight": 1,
+      "cooldown_seconds": 1200,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_drink_water.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "stretch",
+      "label": "伸懒腰",
+      "label_en": "Stretch",
+      "label_ja": "伸びをする",
+      "weight": 2,
+      "cooldown_seconds": 900,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_stretch.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "sigh",
+      "label": "叹气",
+      "label_en": "Sigh",
+      "label_ja": "ため息をつく",
+      "weight": 1,
+      "cooldown_seconds": 900,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_sigh.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "drink_water_short",
+      "label": "喝水 · 日常",
+      "label_en": "Drink water",
+      "label_ja": "水を飲む",
+      "weight": 2,
+      "cooldown_seconds": 900,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_drink_water_short.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "adjust_hair",
+      "label": "捋头发",
+      "label_en": "Adjust hair",
+      "label_ja": "髪を整える",
+      "weight": 2,
+      "cooldown_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_adjust_hair.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "check_phone",
+      "label": "看手机",
+      "label_en": "Check phone",
+      "label_ja": "スマートフォンを見る",
+      "weight": 2,
+      "cooldown_seconds": 900,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_check_phone.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "take_notes",
+      "label": "记笔记",
+      "label_en": "Take notes",
+      "label_ja": "ノートを取る",
+      "weight": 3,
+      "cooldown_seconds": 480,
+      "phase": "simple",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_take_notes.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "ptt_acknowledge",
+      "label": "开始录音 · 微笑回应",
+      "label_en": "Recording acknowledgement",
+      "label_ja": "録音開始への応答",
+      "phase": "simple",
+      "kind": "conditional",
+      "condition": "device.ptt_started",
+      "cooldown_seconds": 6,
+      "external": true,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_smile.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "phone_leave",
+      "label": "离场接电话",
+      "label_en": "Leave for phone call",
+      "label_ja": "電話で離席",
+      "phase": "simple",
+      "kind": "conditional",
+      "condition": "call.video_incoming",
+      "cooldown_seconds": 0,
+      "external": true,
+      "interrupts": true,
+      "pauses_base": true,
+      "clips": [
+        {
+          "id": "main",
+          "path": "../call/away/clips/lily_away_enter.mp4",
+          "loop": false,
+          "audio_gain": 0,
+          "duck_base": true,
+          "end_hold": true,
+          "hold_at": 6.875,
+          "hold_max_seconds": 1800
+        }
+      ]
+    },
+    {
+      "id": "phone_return",
+      "label": "接完电话返回",
+      "label_en": "Return from phone call",
+      "label_ja": "電話から戻る",
+      "phase": "simple",
+      "kind": "conditional",
+      "condition": "call.hold_released",
+      "cooldown_seconds": 0,
+      "external": true,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "../call/away/clips/lily_away_exit.mp4",
+          "loop": false,
+          "audio_gain": 0,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "scratch_itch",
+      "label": "挠痒痒",
+      "label_en": "Scratch an itch",
+      "label_ja": "かゆいところをかく",
+      "weight": 1,
+      "cooldown_seconds": 900,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_scratch_itch.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "giggle",
+      "label": "偷笑",
+      "label_en": "Quiet chuckle",
+      "label_ja": "くすっと笑う",
+      "weight": 1,
+      "cooldown_seconds": 900,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_giggle.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "ponder",
+      "label": "沉思",
+      "label_en": "Lost in thought",
+      "label_ja": "物思いにふける",
+      "weight": 1,
+      "cooldown_seconds": 900,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_ponder.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "adjust_hair_2",
+      "label": "捋头发2",
+      "label_en": "Smooth hair 2",
+      "label_ja": "髪を整える 2",
+      "weight": 1,
+      "cooldown_seconds": 900,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_adjust_hair_2.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    },
+    {
+      "id": "clear_throat",
+      "label": "清嗓子",
+      "label_en": "Clear throat",
+      "label_ja": "咳払い",
+      "weight": 1,
+      "cooldown_seconds": 900,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "phase": "simple",
+      "kind": "periodic",
+      "interrupts": true,
+      "pauses_base": false,
+      "external": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "lily_clear_throat.mp4",
+          "loop": false,
+          "audio_gain": 1,
+          "duck_base": true
+        }
+      ]
+    }
+  ]
+}

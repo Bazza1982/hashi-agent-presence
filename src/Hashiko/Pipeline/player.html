@@ -1,0 +1,2520 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HASHI Agent Presence</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #050805; overflow: hidden; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; }
+  .base { z-index: 1; display: none; background: #050805; }
+  .event { z-index: 2; display: none; background: transparent; }
+  .speak { z-index: 3; display: none; background: #050805; }
+  .call-video { z-index: 5; display: none; background: #050805; }
+  #cv2 { z-index: 6; }
+  body[data-viewport] .call-video { object-position: center center; }
+  /* Half form shows the right half of the scene, keeping the character in
+     frame instead of centre-cropping her out. */
+  body[data-viewport="half"] video, body[data-viewport="half"] #master { object-position: right center; }
+  /* Boot sequence layers: the master still sits above every video, the CRT
+     boot layer above that. Its background stays opaque until the final
+     master reveal, so neither a previous WebView frame nor the new character
+     can leak in before the Matrix sequence. */
+  #master { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; z-index: 30; opacity: 0; background: #050805; pointer-events: none; transform-origin: 50% 52%; will-change: opacity, transform; }
+  body[data-media-mode="image_sequence"] #master { object-fit: contain; object-position: center; }
+  #glint { position: absolute; inset: -10%; z-index: 35; pointer-events: none; opacity: 0; background: linear-gradient(102deg, rgba(190,255,225,0) 38%, rgba(190,255,225,.085) 50%, rgba(190,255,225,0) 62%); transform: translateX(-55%); }
+  #boot { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: #050805; }
+  #reload-cover { position: absolute; inset: 0; z-index: 100; display: none; background: #050805; pointer-events: none; }
+  #scanlines { position: absolute; inset: 0; z-index: 41; pointer-events: none; opacity: .055; background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,.55) 3px); }
+  #scrim { position: absolute; inset: 0; z-index: 42; pointer-events: none; opacity: 1; background: radial-gradient(115% 95% at 16% 26%, rgba(0,12,3,.94) 0%, rgba(0,10,2,.66) 36%, rgba(5,8,5,.20) 66%, rgba(5,8,5,0) 100%); }
+  #rain { position: absolute; inset: 0; z-index: 43; display: block; }
+  #term { position: absolute; left: 6vw; top: 13vh; right: 6vw; z-index: 45; pointer-events: none; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; will-change: opacity, transform; }
+  #title { font-size: clamp(26px, 2.25vw, 46px); line-height: 1.25; font-weight: 700; letter-spacing: .12em; color: #a6ffc4; text-shadow: 0 0 18px rgba(0,255,65,.55), 0 0 64px rgba(0,255,65,.20); white-space: pre-wrap; }
+  #logs { margin-top: 2.3vh; font-size: clamp(15px, 1.35vw, 22px); line-height: 1.95; letter-spacing: .01em; color: #6dff96; text-shadow: 0 0 11px rgba(0,255,65,.42); }
+  .ln { min-height: 1.95em; white-space: pre-wrap; }
+  .cursor { display: inline-block; width: .55em; height: 1.02em; margin-left: 2px; vertical-align: -.12em; background: #00FF41; box-shadow: 0 0 12px rgba(0,255,65,.85); animation: blink 1.05s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+  #badge { position: absolute; top: 3.0vh; left: 2.6vw; z-index: 44; color: #7dffa4; opacity: 0; font: clamp(12px,.9vw,16px)/1 Consolas, "Courier New", monospace; letter-spacing: .18em; text-shadow: 0 0 9px rgba(0,255,65,.75); white-space: nowrap; }
+/* LIVE_SURFACE_STYLE */
+</style>
+</head>
+<body>
+  <video id="b0" class="base" muted playsinline preload="auto"></video>
+  <video id="b1" class="base" muted playsinline preload="auto"></video>
+  <video id="b2" class="base" muted playsinline preload="auto"></video>
+  <video id="b3" class="base" muted playsinline preload="auto"></video>
+  <video id="g0" class="base" muted playsinline preload="auto"></video>
+  <video id="g1" class="base" muted playsinline preload="auto"></video>
+  <video id="e0" class="event" playsinline preload="auto"></video>
+  <video id="e1" class="event" playsinline preload="auto"></video>
+  <video id="eh" class="event" muted playsinline preload="auto"></video>
+  <video id="sp0" class="speak" muted playsinline preload="auto"></video>
+  <video id="sp1" class="speak" muted playsinline preload="auto"></video>
+  <video id="sp2" class="speak" muted playsinline preload="auto"></video>
+  <video id="cv0" class="call-video" muted playsinline preload="auto"></video>
+  <video id="cv1" class="call-video" muted playsinline preload="auto"></video>
+  <video id="cv2" class="call-video" muted playsinline preload="auto"></video>
+  <img id="master" alt="">
+  <div id="glint"></div>
+  <div id="boot">
+    <div id="scanlines"></div>
+    <div id="scrim"></div>
+    <canvas id="rain"></canvas>
+    <div id="term"><div id="title"></div><div id="logs"></div></div>
+  </div>
+  <div id="badge"></div>
+  <div id="reload-cover"></div>
+<script>
+/* IMAGE_SEQUENCE_RUNTIME */
+/* LIVE_SURFACE_RUNTIME */
+(function () {
+  "use strict";
+
+  var BASE = ["b0", "b1", "b2", "b3"];
+  var EV = ["e0", "e1"];
+  var GREETING = ["g0", "g1"];
+  var activeBase = -1;
+  var activeEvent = -1;
+  var tokens = [null, null];
+  var phaseToken = null;
+
+  // Per-source gain nodes: every routed element runs at unity and is shaped
+  // by its own gain stage before the shared master stage. This is what lets
+  // one event clip play at a different loudness than the base scene, and lets
+  // the base fade out while an event is on stage.
+  var perGains = {};
+  var duckState = false;
+
+  // 1.0 = the level baked into the clips, up to 4.0 (= +12 dB). The clips are
+  // deliberately quiet ambience (mean around -41 dBFS), so a plain 0..1 volume
+  // could never make them comfortably audible. All gain is applied in one Web
+  // Audio master stage; a safety limiter keeps boosted peaks from clipping.
+  var volume = 1.0;
+
+  var ctx = null;
+  var master = null;
+  var analyser = null;
+  var sources = {};
+  var audioBroken = false;
+  var audioError = "";
+
+  // ---- audio output routing (follow the display's speakers) ----
+  var lastRoute = { mode: "auto", endpointId: "", name: "" };
+  var outDevices = [];
+  var currentSink = { id: "", via: "" };
+  var sinkSupport = "unknown";
+  var lastDeviceSig = "";
+  function watchDevices() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      navigator.mediaDevices.enumerateDevices().then(function (list) {
+        var outs = [];
+        for (var i = 0; i < list.length; i++) {
+          var d = list[i];
+          if (d.kind === "audiooutput") outs.push({ id: d.deviceId || "", label: d.label || "" });
+        }
+        var sig = JSON.stringify(outs);
+        if (sig !== lastDeviceSig) {
+          lastDeviceSig = sig;
+          post("audioroute", "", JSON.stringify({ via: "watch", devices: outs.length, list: outs }));
+        }
+      }).catch(function () { });
+    } catch (e) { }
+  }
+  setInterval(watchDevices, 3000);
+
+  function el(id) { return document.getElementById(id); }
+
+  function post(type, token, detail) {
+    try {
+      window.chrome.webview.postMessage(JSON.stringify({
+        type: type, token: token || "", detail: detail || ""
+      }));
+    } catch (e) { }
+  }
+
+  var images = typeof FrameSequences !== "undefined" ? FrameSequences.createStage({
+    post: post,
+    audio: function () { return ensureAudio() && ctx && master ? { ctx: ctx, master: master } : null; },
+    greetingEnded: function (reason) {
+      post("bootgreeting", "", reason);
+      if (images.enabled()) images.start();
+    }
+  }) : null;
+
+  function gainsJson() {
+    var g = {};
+    var ids = BASE.concat(EV);
+    for (var i = 0; i < ids.length; i++) {
+      var node = perGains[ids[i]];
+      g[ids[i]] = node ? Math.round(node.gain.value * 1000) / 1000 : -1;
+    }
+    return g;
+  }
+
+  function audioReport(why) {
+    var state = "none";
+    var gain = 0;
+    var routed = 0;
+    var rms = 0;
+    var peak = 0;
+    if (ctx) state = ctx.state;
+    if (master) { try { gain = master.gain.value; } catch (e) { } }
+    for (var k in sources) if (Object.prototype.hasOwnProperty.call(sources, k)) routed++;
+    if (analyser) {
+      var buf = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buf);
+      var sum = 0;
+      var mx = 0;
+      for (var i = 0; i < buf.length; i++) {
+        var s = buf[i];
+        sum += s * s;
+        if (Math.abs(s) > mx) mx = Math.abs(s);
+      }
+      rms = Math.sqrt(sum / buf.length);
+      peak = mx;
+    }
+    return JSON.stringify({
+      why: why || "",
+      volume: volume,
+      ctx: state,
+      gain: Math.round(gain * 1000) / 1000,
+      routed: routed,
+      rms: Math.round(rms * 10000) / 10000,
+      peak: Math.round(peak * 1000) / 1000,
+      base: activeBase,
+      event: activeEvent,
+      broken: audioBroken,
+      error: audioError,
+      duck: duckState,
+      gains: gainsJson(),
+      sink: currentSink.id || "default",
+      sinkVia: currentSink.via,
+      sinkSupport: sinkSupport
+    });
+  }
+
+  function ensureAudio() {
+    if (ctx || audioBroken) return ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      audioBroken = true;
+      audioError = "no webaudio";
+      post("audio", "", audioReport("no webaudio"));
+      return null;
+    }
+    try {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = volume;
+
+      // Only catches peaks that would clip after boosting; at 100% it is
+      // effectively transparent (source peaks stay below -1 dBFS).
+      var limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -1.0;
+      limiter.knee.value = 0.0;
+      limiter.ratio.value = 20.0;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.25;
+
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+
+      master.connect(limiter);
+      limiter.connect(analyser);
+      analyser.connect(ctx.destination);
+
+      ctx.onstatechange = function () {
+        post("audio", "", audioReport("state=" + ctx.state));
+        if (ctx.state === "running") attachAll();
+      };
+      if (ctx.state !== "running") {
+        var p = ctx.resume();
+        if (p && p.catch) p.catch(function (e) { audioError = "resume: " + e.message; });
+      }
+      return ctx;
+    } catch (e) {
+      audioBroken = true;
+      audioError = "init: " + e.message;
+      ctx = null;
+      master = null;
+      post("audio", "", audioReport("init failed"));
+      return null;
+    }
+  }
+
+  function attach(id) {
+    if (sources[id]) return true;
+    if (!ensureAudio() || !ctx || ctx.state !== "running") return false;
+    try {
+      var node = ctx.createMediaElementSource(el(id));
+      var g = ctx.createGain();
+      g.gain.value = 1;
+      node.connect(g);
+      g.connect(master);
+      sources[id] = node;
+      perGains[id] = g;
+      var v = el(id);
+      if (v) { try { v.volume = 1.0; } catch (e) { } }
+      return true;
+    } catch (e) {
+      audioError = "attach " + id + ": " + e.message;
+      return false;
+    }
+  }
+
+  function attachAll() {
+    for (var i = 0; i < BASE.length; i++) attach(BASE[i]);
+    for (var k = 0; k < EV.length; k++) attach(EV[k]);
+    for (var g = 0; g < GREETING.length; g++) attach(GREETING[g]);
+  }
+
+  function applyElementGain(v) {
+    if (!v) return;
+    try {
+      // routed elements run at unity and are attenuated/boosted by their own
+      // per-source gain plus the master stage; un-routed ones fall back to
+      // the element's own 0..1 volume
+      v.volume = sources[v.id] ? 1.0 : Math.max(0, Math.min(1, volume));
+    } catch (e) { }
+  }
+
+  function applyGain() {
+    if (master && ctx) {
+      try { master.gain.setTargetAtTime(volume, ctx.currentTime, 0.03); }
+      catch (e) { try { master.gain.value = volume; } catch (e2) { } }
+    }
+    for (var i = 0; i < BASE.length; i++) applyElementGain(el(BASE[i]));
+    for (var k = 0; k < EV.length; k++) applyElementGain(el(EV[k]));
+    for (var g = 0; g < GREETING.length; g++) applyElementGain(el(GREETING[g]));
+    if (el("cv2")) applyElementGain(el("cv2"));
+  }
+
+  // While an event clip is on stage the ambient base audio fades out and the
+  // event audio takes over; on return the base fades back in. One short
+  // complementary ramp on both sides avoids a click without an audible gap,
+  // so an event never overlaps the room tone.
+  function duckBase(duck) {
+    duckState = !!duck;
+    if (images && images.enabled()) images.duck(duckState);
+    if (!ctx || ctx.state !== "running") return;
+    var t = ctx.currentTime;
+    var target = duckState ? 0 : 1;
+    for (var i = 0; i < BASE.length; i++) {
+      var g = perGains[BASE[i]];
+      if (!g) continue;
+      try {
+        g.gain.cancelScheduledValues(t);
+        g.gain.setTargetAtTime(target, t, 0.05);
+      } catch (e) {
+        try { g.gain.value = target; } catch (e2) { }
+      }
+    }
+  }
+
+  function startBase(v, loop) {
+    if (presentationHidden) { try { v.pause(); } catch (e) { } return; }
+    v.loop = !!loop;
+    try { v.currentTime = 0; } catch (e) { }
+    applyElementGain(v);
+    var p = v.play();
+    if (p && p.then) p.then(function () {
+      // start muted so autoplay is never refused, then honour the configured
+      // volume as soon as the element is running. This must close over *this*
+      // element: the old shared `var` unmuted the last video in the loop, so
+      // the visible base layer stayed muted.
+      v.muted = false;
+      applyGain();
+      duckBase(duckState);
+    });
+    if (p && p.catch) p.catch(function (e) {
+      retryBase(v, e);
+    });
+  }
+
+  // The media stack on this machine sometimes refuses a fresh open right
+  // after startup; retry the scene layer a couple of times before reporting
+  // it, so a transient refusal never leaves the companion black.
+  function retryBase(v, e) {
+    if (presentationHidden) return;
+    var n = v.__baseRetries || 0;
+    if (n >= 2) {
+      post("failed", phaseToken, "base: " + (e && e.message ? e.message : "media error"));
+      return;
+    }
+    v.__baseRetries = n + 1;
+    var delay = n === 0 ? 1500 : 6000;
+    setTimeout(function () {
+      try { v.pause(); } catch (e2) { }
+      v.load();
+      var p2 = v.play();
+      if (p2 && p2.then) p2.then(function () {
+        v.muted = false;
+        applyGain();
+        duckBase(duckState);
+        v.__baseRetries = 0;
+      });
+      if (p2 && p2.catch) p2.catch(function (e3) { retryBase(v, e3); });
+    }, delay);
+  }
+
+  function refreshDevices() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      navigator.mediaDevices.enumerateDevices().then(function (list) {
+        outDevices = [];
+        for (var i = 0; i < list.length; i++) {
+          var d = list[i];
+          if (d.kind === "audiooutput") outDevices.push({ id: d.deviceId || "", label: d.label || "" });
+        }
+      }).catch(function () { });
+    } catch (e) { }
+  }
+
+  function normTokens(s) {
+    return (s || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+  }
+
+  function findSink(endpointId, name) {
+    var i, j, k;
+    for (i = 0; i < outDevices.length; i++) {
+      var d = outDevices[i];
+      if (endpointId && d.id === endpointId) return d;
+    }
+    var tokens = normTokens(name).split(" ").filter(function (t) { return t.length >= 3; });
+    var best = null, bestScore = 0;
+    var fullName = normTokens(name);
+    for (j = 0; j < outDevices.length; j++) {
+      var dev = outDevices[j];
+      if (!dev.label) continue;
+      var lab = normTokens(dev.label);
+      if (!lab) continue;
+      var score = 0;
+      for (k = 0; k < tokens.length; k++) if (lab.indexOf(tokens[k]) >= 0) score++;
+      if (fullName.length >= 4 && lab.indexOf(fullName) >= 0) score += 3;
+      if (score > bestScore) { bestScore = score; best = dev; }
+    }
+    return bestScore > 0 ? best : null;
+  }
+
+  function reportRoute(ok, via, err, targetId) {
+    currentSink = { id: targetId || "", via: via };
+    post("audioroute", "", JSON.stringify({
+      mode: lastRoute.mode,
+      endpointId: lastRoute.endpointId,
+      matched: !!targetId,
+      sink: targetId || "default",
+      via: via,
+      ok: ok,
+      err: err || "",
+      devices: outDevices.length,
+      labels: outDevices.filter(function (d) { return !!d.label; }).length,
+      support: sinkSupport
+    }));
+  }
+
+  function applySink(targetId) {
+    if (ctx && typeof ctx.setSinkId === "function") {
+      sinkSupport = "ctx";
+      try {
+        var p = ctx.setSinkId(targetId || "");
+        if (p && p.then) {
+          p.then(function () { reportRoute(true, "ctx", "", targetId); },
+            function (e) { reportRoute(false, "ctx", (e && e.name) ? e.name : String(e), targetId); });
+        } else {
+          reportRoute(true, "ctx", "", targetId);
+        }
+      } catch (e) {
+        reportRoute(false, "ctx", (e && e.name) ? e.name : String(e), targetId);
+      }
+      return;
+    }
+    var ids = BASE.concat(EV);
+    var supported = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var v = el(ids[i]);
+      if (v && typeof v.setSinkId === "function") supported++;
+    }
+    if (supported === 0) {
+      sinkSupport = "none";
+      reportRoute(false, "none", "setSinkId unsupported", targetId);
+      return;
+    }
+    sinkSupport = "element";
+    var err = "";
+    for (var j = 0; j < ids.length; j++) {
+      var ve = el(ids[j]);
+      if (!ve || typeof ve.setSinkId !== "function") continue;
+      try {
+        var p2 = ve.setSinkId(targetId || "");
+        if (p2 && p2.then) p2.then(function () { }, function (e) { err = (e && e.name) ? e.name : String(e); });
+      } catch (e2) { err = (e2 && e2.name) ? e2.name : String(e2); }
+    }
+    setTimeout(function () { reportRoute(!err, "element", err, targetId); }, 300);
+  }
+
+  var selectionRequested = false;
+
+  function routeSink(mode, endpointId, name) {
+    lastRoute = { mode: mode === "default" ? "default" : "auto", endpointId: endpointId || "", name: name || "" };
+    refreshDevices();
+    // Chromium hides non-default output devices from enumerateDevices
+    // until the speaker-selection permission is granted. Asking via
+    // selectAudioOutput() triggers that permission request (WebView2
+    // delivers it as UnknownPermission, which the host grants for this
+    // origin); after the grant the device list expands.
+    if (!selectionRequested && lastRoute.mode === "auto" && lastRoute.endpointId) {
+      selectionRequested = true;
+      try {
+        if (navigator.mediaDevices && typeof navigator.mediaDevices.selectAudioOutput === "function") {
+          navigator.mediaDevices.selectAudioOutput().then(function (dev) {
+            post("audioroute", "", JSON.stringify({ via: "select", ok: true, sink: (dev && dev.deviceId) || "", label: (dev && dev.label) || "" }));
+            refreshDevices();
+            setTimeout(function () {
+              var d = findSink(lastRoute.endpointId, lastRoute.name);
+              if (d) applySink(d.id);
+            }, 500);
+          }).catch(function (e) {
+            post("audioroute", "", JSON.stringify({ via: "select", ok: false, err: (e && e.name) ? e.name : String(e) }));
+          });
+        }
+      } catch (e) { }
+    }
+    if (lastRoute.mode === "default" || !lastRoute.endpointId) {
+      applySink("");
+      return;
+    }
+    var tries = 0;
+    (function tryFind() {
+      var d = findSink(lastRoute.endpointId, lastRoute.name);
+      if (d) { applySink(d.id); return; }
+      if (tries < 3) { tries += 1; setTimeout(tryFind, 500); return; }
+      // Chromium on Windows exposes the Core Audio endpoint ids directly;
+      // a direct attempt also covers the case where enumeration was empty.
+      applySink(lastRoute.endpointId);
+    })();
+  }
+
+  // Diagnostic snapshot of a frozen clip: makes a wrong freeze frame
+  // traceable in the log (currentTime vs duration at the moment of the hold).
+  function holdStateJson(v) {
+    var d = v.duration;
+    return JSON.stringify({
+      t: Math.round(v.currentTime * 1000) / 1000,
+      d: (typeof d === "number" && isFinite(d)) ? Math.round(d * 1000) / 1000 : String(d),
+      rs: v.readyState,
+      ended: !!v.ended,
+      holdAt: v._holdAt || 0
+    });
+  }
+
+  // ---------------- speak pipeline ----------------
+  // Zero-seek voice replies: the pack provides the speak clip split into
+  // intro / loop / outro parts (scripts/prepare_voice_clips.py). Three
+  // preloaded <video> elements chain: intro plays once, the loop part plays
+  // with native element looping while the voice lasts (no seeks — this
+  // machine's media stack stalls ~4 s per seek), the outro closes. The
+  // clip's own audio is muted; the real voice audio is decoded into an
+  // AudioBufferSourceNode and played through the master chain.
+  var SPEAK = ["sp0", "sp1", "sp2"];
+  var speak = null;
+  var speakGainNode = null;
+
+  function ensureSpeakGain() {
+    if (!ensureAudio() || !ctx) return null;
+    if (!speakGainNode) {
+      speakGainNode = ctx.createGain();
+      speakGainNode.gain.value = 1;
+      speakGainNode.connect(master);
+    }
+    return speakGainNode;
+  }
+
+  function killSpeakSource(state) {
+    if (!state || !state.src) return;
+    try { state.src.stop(); } catch (e) { }
+    try { state.src.disconnect(); } catch (e2) { }
+    try { state.src.onended = null; } catch (e3) { }
+    state.src = null;
+  }
+
+  function hideSpeakParts() {
+    for (var i = 0; i < SPEAK.length; i++) {
+      var v = el(SPEAK[i]);
+      try { v.pause(); } catch (e) { }
+      v.style.display = "none";
+    }
+  }
+
+  // Background reset so the next reply starts from the pickup frame. Any
+  // seek stall this machine shows happens invisibly while idle.
+  function resetSpeakParts() {
+    try { var a = el("sp0"); if (a.currentTime > 0.5) a.currentTime = 0; } catch (e) { }
+    try { var b = el("sp2"); if (b.currentTime > 0.5) b.currentTime = 0; } catch (e) { }
+  }
+
+  function forceEndSpeak(s) {
+    hideSpeakParts();
+    killSpeakSource(s);
+    duckBase(false);
+    post("voiceended", s.token, "completed");
+  }
+
+  function observeVoiceClock(state) {
+    var began = ctx.currentTime;
+    function tick() {
+      if (speak !== state || state.finished || !state.voiceStarted) return;
+      var elapsed = ctx.currentTime - began;
+      if (ctx.state === "running" && elapsed > 0.03) post("voiceprogress", state.token, String(elapsed));
+      setTimeout(tick, 250);
+    }
+    setTimeout(tick, 100);
+  }
+  function startSpeakPlayback(state, parts, g) {
+    if (presentationHidden || state.headless) { playHeadlessVoice(state, g); return; }
+    var token = state.token;
+
+    // The reply is already decoded. Release it on a presented pickup frame,
+    // at the pack-declared media lead before the loop, not on a wall timer.
+    function startVoice() {
+      if (speak !== state || state.finished ||
+          (state.phase !== "intro" && state.phase !== "loop") ||
+          state.voiceStarted || !state.voiceBuf) return;
+      var srcNode = ctx.createBufferSource();
+      srcNode.buffer = state.voiceBuf;
+      srcNode.connect(g);
+      state.src = srcNode;
+      srcNode.onended = function () {
+        if (speak !== state || state.finished) return;
+        if (state.headless) { finishHeadlessVoice(state); return; }
+        state.finished = true;
+        state.natural = true;
+        // A short reply may end during pickup. Finish that motion before
+        // putting the phone down; never cut/replay any of the voice audio.
+        if (state.phase !== "intro") switchTo("outro");
+      };
+      state.voiceStarted = true;
+      try {
+        srcNode.start(ctx.currentTime);
+        observeVoiceClock(state);
+        post("voicespeak", token, "voice audio started during " + state.phase);
+      } catch (e) {
+        state.finished = true;
+        speak = null;
+        killSpeakSource(state);
+        hideSpeakParts();
+        duckBase(false);
+        resetSpeakParts();
+        post("voicefailed", token, "start: " + (e && e.message ? e.message : String(e)));
+      }
+    }
+
+    function armVoiceForFrame(v, phase) {
+      if ((phase === "intro" && state.voiceLeadSeconds <= 0) ||
+          speak !== state || state.finished || state.phase !== phase ||
+          state.voiceStarted) return null;
+      var arm = ++state.voiceFrameArm;
+      function live() {
+        return speak === state && !state.finished && state.phase === phase &&
+          !state.voiceStarted && arm === state.voiceFrameArm;
+      }
+      function release(via, metadata) {
+        if (!live()) return;
+        var mediaTime = metadata && typeof metadata.mediaTime === "number"
+          ? metadata.mediaTime : v.currentTime;
+        var cue = phase === "intro"
+          ? Math.max(0, v.duration - state.voiceLeadSeconds) : 0;
+        // Missing metadata keeps the gate shut; the first loop frame remains
+        // a fallback if no usable pickup duration ever becomes available.
+        if (!isFinite(cue) || !isFinite(mediaTime) || mediaTime < cue) return;
+        post("voicespeak", token, "voice cue via " + via + " phase=" + phase +
+          " media=" + mediaTime.toFixed(3) + " cue=" + cue.toFixed(3));
+        startVoice();
+      }
+      if (typeof v.requestVideoFrameCallback === "function") {
+        function next() {
+          if (!live()) return;
+          try {
+            v.requestVideoFrameCallback(function (_, metadata) {
+              release("video-frame", metadata);
+              next();
+            });
+          } catch (e) { armFallback(); }
+        }
+        next();
+        return null;
+      }
+      function armFallback() {
+        v.ontimeupdate = function () { release("timeupdate", null); };
+        v.onplaying = function () { release("playing", null); };
+      }
+      armFallback();
+      return function () { release("play-promise", null); };
+    }
+
+    function switchTo(phase) {
+      if (speak !== state || state.headless || state.phase === phase) return;
+      state.phase = phase;
+      if (phase === "loop") state.loopStartAt = ctx.currentTime;
+      hideSpeakParts();
+      if (phase === "loop") {
+        parts.sp1.style.display = "block";
+        state.activeId = "sp1";
+      } else if (phase === "outro") {
+        parts.sp2.style.display = "block";
+        state.activeId = "sp2";
+      } else {
+        parts.sp0.style.display = "block";
+        state.activeId = "sp0";
+      }
+      var v = parts[state.activeId];
+      var voiceFallback = phase === "loop" ? armVoiceForFrame(v, "loop") : null;
+      var p = v.play();
+      if (p && p.then) p.then(function () {
+        if (speak === state) {
+          post("voicespeak", token, "phase " + phase + " playing");
+          if (voiceFallback) voiceFallback();
+        }
+      });
+      if (p && p.catch) p.catch(function (e) {
+        if (speak === state) post("voicespeak", token, "phase " + phase + " play: " + e.message);
+      });
+      state.stallTicks = 0;
+      state.lastSeen = -1;
+    }
+
+    parts.sp0.onended = function () {
+      if (speak !== state) return;
+      switchTo(state.finished ? "outro" : "loop");
+    };
+    parts.sp2.onended = function () {
+      if (speak !== state) return;
+      speak = null;
+      killSpeakSource(state);
+      parts.sp2.style.display = "none";
+      duckBase(false);
+      resetSpeakParts();
+      post("voiceended", token, "completed");
+    };
+    function onPartError(id) {
+      return function () {
+        if (speak !== state) return;
+        var v = parts[id];
+        var code = (v.error && v.error.code) ? v.error.code : -1;
+        post("voicespeak", token, id + " media error code=" + code + "; reload");
+        try { v.pause(); } catch (e) { }
+        v.load();
+        var voiceFallback = state.activeId === id && state.phase !== "outro"
+          ? armVoiceForFrame(v, state.phase) : null;
+        var p2 = v.play();
+        if (p2 && p2.then) p2.then(function () {
+          if (speak === state && state.activeId === id && voiceFallback) voiceFallback();
+        });
+        if (p2 && p2.catch) p2.catch(function () { });
+      };
+    }
+    parts.sp0.onerror = onPartError("sp0");
+    parts.sp1.onerror = onPartError("sp1");
+    parts.sp2.onerror = onPartError("sp2");
+
+    // Stall watchdog: this machine's media stack periodically freezes a
+    // fresh open WITHOUT raising an error. Reload the active part while the
+    // voice keeps playing; force a clean end if even the outro never moves.
+    var stallTimer = setInterval(function () {
+      if (speak !== state || state.headless) { clearInterval(stallTimer); return; }
+      var v = parts[state.activeId];
+      var t = 0;
+      try { t = v.currentTime; } catch (e) { }
+      var advanced = Math.abs(t - state.lastSeen) > 0.001;
+      state.lastSeen = t;
+      if (advanced) { state.stallTicks = 0; return; }
+      state.stallTicks += 1;
+      if (state.finished) {
+        if (state.stallTicks === 2 && !state.closingRetried) {
+          state.closingRetried = true;
+          post("voicespeak", token, "outro stalled; reload once");
+          state.stallTicks = 0;
+          state.lastSeen = -1;
+          try { v.pause(); } catch (e) { }
+          v.load();
+          var p3 = v.play();
+          if (p3 && p3.then) p3.then(function () { });
+          if (p3 && p3.catch) p3.catch(function () { });
+          return;
+        }
+        if (state.stallTicks >= 3) {
+          clearInterval(stallTimer);
+          post("voicespeak", token, "outro stalled; forced end");
+          speak = null;
+          forceEndSpeak(state);
+        }
+        return;
+      }
+      if (state.stallTicks >= 4) {
+        post("voicespeak", token, state.phase + " stalled; reload (voice continues)");
+        state.stallTicks = 0;
+        state.lastSeen = -1;
+        try { v.pause(); } catch (e) { }
+        v.load();
+        var voiceFallback = state.phase !== "outro" ? armVoiceForFrame(v, state.phase) : null;
+        var p2 = v.play();
+        if (p2 && p2.then) p2.then(function () {
+          if (speak === state && voiceFallback) voiceFallback();
+        });
+        if (p2 && p2.catch) p2.catch(function () { });
+      }
+    }, 3000);
+
+    // max loop cap: never let her talk forever
+    var capTimer = setInterval(function () {
+      if (speak !== state || state.headless) { clearInterval(capTimer); return; }
+      if (state.phase !== "loop") return;
+      if (state.loopStartAt > 0 && ctx.currentTime - state.loopStartAt >= state.maxLoop) {
+        post("voicespeak", token, "max loop cap reached");
+        try { if (state.src) state.src.stop(); } catch (e) { }
+        clearInterval(capTimer);
+      }
+    }, 1000);
+
+    // play the intro
+    parts.sp0.style.display = "block";
+    state.activeId = "sp0";
+    var introFallback = armVoiceForFrame(parts.sp0, "intro");
+    var p = parts.sp0.play();
+    if (p && p.then) p.then(function () {
+      if (speak !== state) return;
+      post("voicespeak", token, "intro playing");
+      if (introFallback) introFallback();
+    });
+    if (p && p.catch) p.catch(function (e) {
+      if (speak === state) post("voicespeak", token, "intro play: " + e.message);
+    });
+  }
+
+  // ---------------- boot sequence (v2 visuals) ----------------
+  // "Dialing into the Matrix" launch experience: CRT terminal typing
+  // (0-2s) -> matrix rain with the HASHI particle glyph (2.15-7.1s) ->
+  // the master still's contours grow out of the glyphs (6.60s+, diagonal
+  // wavefront) -> a scan band injects true colour while the master fades
+  // in (7.5-8.85s) -> the optional phase-matched greeting starts beneath
+  // the master, which hides only after a real frame is presented. Packs
+  // without a greeting hand over directly to the base loop. A greeting
+  // holds its final frame until the normal loop presents its first frame;
+  // the master remains available while the initial video is preparing.
+  var bootEl = document.getElementById("boot");
+  var scanEl = document.getElementById("scanlines");
+  var scrimEl = document.getElementById("scrim");
+  var rainCv = document.getElementById("rain");
+  var rainCtx = rainCv.getContext("2d");
+  var masterEl = document.getElementById("master");
+  var glintEl = document.getElementById("glint");
+  var badgeEl = document.getElementById("badge");
+  var termEl = document.getElementById("term");
+  var titleEl = document.getElementById("title");
+  var logsEl = document.getElementById("logs");
+
+  var boot = {
+    active: true,
+    started: false,
+    done: false,
+    faded: false,
+    warned: false,
+    phaseIndex: -1,
+    phaseLoop: true,
+    phaseToken: "",
+    pendingPaused: false,
+    masters: { d: "", n: "", s: "" },
+    masterReady: false,
+    masterSet: false,
+    videoPresented: false,
+    t0: performance.now(),
+    stageMark: 0
+  };
+  // Startup-only greeting layer, independent of random event/call tokens.
+  var greeting = { clips: [null, null], active: -1, used: false, revision: 0 };
+
+  function whenPresented(v, callback) {
+    if (typeof v.requestVideoFrameCallback === "function") {
+      v.requestVideoFrameCallback(function () { callback(); });
+      return;
+    }
+    var done = false;
+    function frame() {
+      if (done || v.paused || v.currentTime <= 0.001) return;
+      done = true;
+      v.removeEventListener("playing", frame);
+      v.removeEventListener("timeupdate", frame);
+      callback();
+    }
+    v.addEventListener("playing", frame);
+    v.addEventListener("timeupdate", frame);
+  }
+
+  function finishGreeting(revision, reason) {
+    if (greeting.revision !== revision || greeting.active < 0) return;
+    var v = el(GREETING[greeting.active]);
+    greeting.active = -1;
+    greeting.revision++;
+    var returning = greeting.revision;
+    v.onended = v.onerror = null;
+    try { v.pause(); } catch (e) { }
+    v.muted = true;
+    post("bootgreeting", "", reason);
+    // Before its first frame, the master still protects the fallback handover.
+    if (boot.active) {
+      v.style.display = "none";
+      boot.started = false;
+      startHandover();
+      return;
+    }
+    var base = el(BASE[activeBase]);
+    if (!base) { v.style.display = "none"; return; }
+    base.style.display = "block";
+    attach(base.id);
+    whenPresented(base, function () {
+      if (greeting.revision !== returning) return;
+      v.style.display = "none";
+      post("boot", "", "greeting returned to loop idx=" + activeBase);
+    });
+    startBase(base, boot.phaseLoop);
+    if (boot.pendingPaused) base.pause();
+  }
+
+  function cancelGreeting(reason, resume) {
+    if (greeting.used && greeting.active < 0) {
+      // A previous natural end may still be holding its last frame.
+      greeting.revision++;
+      for (var k = 0; k < GREETING.length; k++) el(GREETING[k]).style.display = "none";
+      return;
+    }
+    greeting.used = true;
+    var hadActive = greeting.active >= 0;
+    greeting.active = -1;
+    greeting.revision++;
+    for (var i = 0; i < GREETING.length; i++) {
+      var v = el(GREETING[i]);
+      v.onended = v.onerror = null;
+      try { v.pause(); } catch (e) { }
+      v.muted = true;
+      v.style.display = "none";
+    }
+    post("bootgreeting", "", "cancelled " + reason);
+    if (boot.active && hadActive) boot.started = false;
+    if (resume && hadActive && !boot.active && activeBase >= 0) {
+      var base = el(BASE[activeBase]);
+      base.style.display = "block";
+      startBase(base, boot.phaseLoop);
+    }
+  }
+
+  function playGreeting(v, revision, rewind) {
+    if (rewind) { try { v.currentTime = 0; } catch (e) { } }
+    v.loop = false;
+    attach(v.id);
+    var gain = perGains[v.id];
+    if (gain) gain.gain.value = v.__greetingGain;
+    applyElementGain(v);
+    var p;
+    try { p = v.play(); } catch (e) { finishGreeting(revision, "failed play"); return; }
+    if (p && p.then) p.then(function () {
+      if (greeting.revision !== revision || greeting.active < 0) return;
+      v.muted = false;
+      applyGain();
+    }, function () { finishGreeting(revision, "failed play"); });
+  }
+
+  function bootT() { return (performance.now() - boot.t0) / 1000; }
+
+  // ---- timeline (every transition dissolves; no hard cuts) ----
+  var T_TITLE0 = 0.35, T_TITLE_DUR = 0.95;
+  var T_LOG0 = 1.45, T_LOG_STEP = 0.78, T_LOG_TYPE = 0.52;
+  var T_TERM_FADE = 4.95, T_TERM_FADE_DUR = 0.85;
+  var T_RAIN = 2.15, T_RAIN_SPREAD = 0.90, T_RAIN_RAMP = 0.90;
+  var T_LOGO0 = 4.60, T_LOGO_CV = 1.05, T_LOGO_HOLD = 7.35, T_LOGO_DIS = 0.65;
+  var T_GRID = 7.50, T_GRID_WAVE = 0.55, T_GRID_CELL = 0.40;
+  var T_COLOR = 8.10, T_COLOR_DUR = 0.65;
+  var T_MASTER = 8.25, T_MASTER_DUR = 0.55;
+  var T_BOOT_FADE = 8.60, T_BOOT_FADE_DUR = 0.60;
+  var T_VIDEO = 8.80;
+
+  var BOOT_TITLE = "HASHI Agent Presence";
+  var BOOT_LOGS = [
+    "> INIT HAP VISUAL PRESENCE... [OK]",
+    "> ALLOCATING NEURAL CONSTRUCT...",
+    "> DIALING INTO MATRIX NODE: PLANET_EARTH...",
+    "> ESTABLISHING AUDIO/VISUAL LINK... [OK]"
+  ];
+
+  // ---- offscreen master sampling (1/4 size, 480x270) ----
+  var offW = 480, offH = 270, offData = null, offEdge = null;
+  var offCv = document.createElement("canvas"); offCv.width = offW; offCv.height = offH;
+  var offCtx = offCv.getContext("2d", { willReadFrequently: true });
+  function sampleMaster() {
+    try {
+      offCtx.drawImage(masterEl, 0, 0, offW, offH);
+      offData = offCtx.getImageData(0, 0, offW, offH).data;
+      offEdge = new Uint8Array(offW * offH);
+      for (var ey = 1; ey < offH - 1; ey++) {
+        for (var ex = 1; ex < offW - 1; ex++) {
+          var ii = ey * offW + ex;
+          var lx = 0.299 * offData[(ii + 1) * 4] + 0.587 * offData[(ii + 1) * 4 + 1] + 0.114 * offData[(ii + 1) * 4 + 2]
+            - (0.299 * offData[(ii - 1) * 4] + 0.587 * offData[(ii - 1) * 4 + 1] + 0.114 * offData[(ii - 1) * 4 + 2]);
+          var ly = 0.299 * offData[(ii + offW) * 4] + 0.587 * offData[(ii + offW) * 4 + 1] + 0.114 * offData[(ii + offW) * 4 + 2]
+            - (0.299 * offData[(ii - offW) * 4] + 0.587 * offData[(ii - offW) * 4 + 1] + 0.114 * offData[(ii - offW) * 4 + 2]);
+          offEdge[ii] = Math.min(255, Math.sqrt(lx * lx + ly * ly) * 2.2);
+        }
+      }
+      boot.masterReady = true;
+      post("boot", "", "master sampled src=" + (masterEl.dataset.src || ""));
+    } catch (e) {
+      post("boot", "", "master sampling failed: " + e.message);
+    }
+  }
+  masterEl.addEventListener("load", function () { sampleMaster(); });
+  masterEl.addEventListener("error", function () { post("boot", "", "master load failed"); });
+
+  function selectMaster() {
+    var src = "";
+    if (boot.phaseIndex === 2) src = boot.masters.s;
+    else if (boot.phaseIndex === 1) src = boot.masters.n;
+    else if (boot.phaseIndex === 0) src = boot.masters.d;
+    if (!src || src === masterEl.dataset.src) return;
+    masterEl.dataset.src = src;
+    boot.masterSet = true;
+    masterEl.src = src;
+  }
+
+  // ---- rain model: short trails, column gaps, constant motion ----
+  var CHW = 22, CHH = 26;
+  var CHARSET = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリレロワヲンHASHI";
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function clamp(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  // Initialize every model before fit() builds it on the first boot.
+  var particles = [], logoCharPx = 12;
+  var colN = 0, cols = [];
+  function buildRain() {
+    var rowsN = Math.ceil(rainCv.height / CHH) + 2;
+    colN = Math.ceil(rainCv.width / CHW) + 1;
+    cols = [];
+    for (var i = 0; i < colN; i++) {
+      var rng = mulberry32(9001 + i * 7919);
+      cols.push({
+        speed: 5.5 + rng() * 11.0,
+        offset: rng() * rowsN * 2,
+        trail: 6 + Math.floor(rng() * 12),
+        base: 0.52 + rng() * 0.48,
+        jit: (rng() * 2 - 1),
+        chars: (function (r) { var a = []; for (var k = 0; k < 48; k++) a.push(CHARSET[(r() * CHARSET.length) | 0]); return a; })(rng)
+      });
+    }
+  }
+  function fit() { rainCv.width = innerWidth; rainCv.height = innerHeight; buildRain(); buildLogo(); }
+  window.addEventListener("resize", fit);
+  fit();
+
+  function samp(x, y) {
+    if (!offData) return { r: 0, g: 0, b: 0, L: 0, e: 0 };
+    var ox = Math.min(offW - 1, (x / 4) | 0), oy = Math.min(offH - 1, (y / 4) | 0), i = (oy * offW + ox) * 4;
+    return { r: offData[i], g: offData[i + 1], b: offData[i + 2], L: 0.299 * offData[i] + 0.587 * offData[i + 1] + 0.114 * offData[i + 2], e: offEdge ? offEdge[i] : 0 };
+  }
+
+  // ---- stage 1: terminal (readability first) ----
+  var lastSig = "";
+  function renderTerm(t) {
+    var fo = 1 - clamp((t - T_TERM_FADE) / T_TERM_FADE_DUR);
+    if (fo <= 0) {
+      if (termEl.style.display !== "none") termEl.style.display = "none";
+      scrimEl.style.opacity = "0";
+      return;
+    }
+    var nTitle = Math.round(clamp((t - T_TITLE0) / T_TITLE_DUR) * BOOT_TITLE.length);
+    var lines = [], maxed = [];
+    for (var i = 0; i < BOOT_LOGS.length; i++) {
+      var st = T_LOG0 + i * T_LOG_STEP;
+      if (t < st) break;
+      var n = Math.round(clamp((t - st) / T_LOG_TYPE) * BOOT_LOGS[i].length);
+      lines.push(BOOT_LOGS[i].slice(0, n)); maxed.push(n >= BOOT_LOGS[i].length);
+    }
+    var sig = nTitle + "|" + lines.join("|");
+    if (sig !== lastSig) {
+      lastSig = sig;
+      titleEl.innerHTML = esc(BOOT_TITLE.slice(0, nTitle)) + (nTitle < BOOT_TITLE.length ? '<span class="cursor"></span>' : "");
+      var lh = "";
+      for (var j = 0; j < lines.length; j++) {
+        var cur = (j === lines.length - 1 && !maxed[j]);
+        lh += '<div class="ln">' + esc(lines[j]) + (cur ? '<span class="cursor"></span>' : "") + "</div>";
+      }
+      if (lines.length === BOOT_LOGS.length && maxed[BOOT_LOGS.length - 1]) lh += '<div class="ln"><span class="cursor"></span></div>';
+      logsEl.innerHTML = lh;
+    }
+    termEl.style.opacity = fo.toFixed(3);
+    termEl.style.transform = "translateY(" + ((1 - fo) * -16).toFixed(1) + "px)";
+    scrimEl.style.opacity = (fo * 0.96).toFixed(3);
+  }
+
+  // ---- stage 2: matrix rain ----
+  function renderRain(t) {
+    rainCtx.clearRect(0, 0, rainCv.width, rainCv.height);
+    if (t < T_RAIN - 0.1) return;
+    var logoFocus = smooth((t - T_LOGO0) / T_LOGO_CV) *
+      (1 - smooth((t - T_LOGO_HOLD) / T_LOGO_DIS));
+    var rowsAll = Math.ceil(rainCv.height / CHH) + 2;
+    rainCtx.textBaseline = "top";
+    rainCtx.font = Math.round(CHH * 0.80) + 'px Consolas,"Courier New",monospace';
+    for (var i = 0; i < colN; i++) {
+      var c = cols[i];
+      var act = smooth((t - T_RAIN - (i / colN) * T_RAIN_SPREAD) / T_RAIN_RAMP);
+      if (act <= 0.01) continue;
+      var span = rowsAll + c.trail + 5;
+      var head = Math.floor(c.offset + t * c.speed) % span;
+      var x = i * CHW + c.jit * 1.4;
+      for (var k = 0; k < c.trail; k++) {
+        var ry = head - k;
+        if (ry < 0 || ry >= rowsAll) continue;
+        var gy = ry * CHH;
+        if (gy > rainCv.height + CHH) continue;
+        var a = c.base * Math.pow(1 - k / c.trail, 1.18) * act * (0.55 + 0.45 * (1 - gy / rainCv.height));
+        a *= 1 - 0.38 * logoFocus;
+        if (a < 0.035) continue;
+        var ch = c.chars[(ry * 7 + i * 13 + Math.floor(t * 2.5)) % c.chars.length];
+        rainCtx.fillStyle = "rgba(0,255,65," + a.toFixed(3) + ")";
+        rainCtx.fillText(ch, x, gy);
+        if (k === 0) {
+          rainCtx.save();
+          rainCtx.shadowColor = "#00FF41"; rainCtx.shadowBlur = 9;
+          rainCtx.fillStyle = "rgba(200,255,210," + (0.85 * act * (1 - 0.55 * logoFocus)).toFixed(3) + ")";
+          rainCtx.fillText(ch, x, gy);
+          rainCtx.restore();
+        }
+      }
+    }
+  }
+
+  // ---- stage 3: HASHI character glyph: gather, readable hold, then disperse ----
+  function buildLogo() {
+    var w = 512, h = 152;
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "bold 108px Consolas,'Courier New',monospace";
+    x.fillText("HASHI", w / 2, h / 2 + 4);
+    var d = x.getImageData(0, 0, w, h).data;
+    var targetW = Math.min(rainCv.width * 0.80, rainCv.height * 2.5, 1320);
+    var sc = targetW / w;
+    // Keep character cells separated even in the smaller companion forms.
+    var step = Math.max(6, Math.ceil(7 / sc));
+    logoCharPx = Math.max(6, Math.min(13, sc * step * 0.95));
+    var pts = [];
+    for (var yy = 0; yy < h; yy += step) for (var xx = 0; xx < w; xx += step) {
+      if (d[(yy * w + xx) * 4 + 3] > 128) pts.push([xx, yy]);
+    }
+    var ox = rainCv.width / 2 - (w * sc) / 2, oy = rainCv.height / 2 - (h * sc) / 2;
+    particles = [];
+    for (var i = 0; i < pts.length; i++) {
+      var rng = mulberry32(4242 + i * 617);
+      var tx = ox + pts[i][0] * sc, ty = oy + pts[i][1] * sc;
+      particles.push({
+        tx: tx, ty: ty,
+        sx: tx + (rng() - 0.5) * rainCv.width * 0.60,
+        sy: ty - rainCv.height * (0.20 + rng() * 0.60),
+        d: rng() * 0.22,
+        ph: rng() * 6.2832,
+        ch: CHARSET[(rng() * CHARSET.length) | 0]
+      });
+    }
+  }
+  function renderLogo(t) {
+    if (t < T_LOGO0 || t > T_LOGO_HOLD + T_LOGO_DIS + 0.1) return;
+    var scanY = rainCv.height * 0.32 + smooth((t - 5.55) / 0.60) * rainCv.height * 0.36;
+    rainCtx.save();
+    rainCtx.font = logoCharPx.toFixed(1) + "px Consolas,'Courier New',monospace";
+    rainCtx.textAlign = "center";
+    rainCtx.textBaseline = "middle";
+    rainCtx.shadowColor = "rgba(80,255,145,0.40)";
+    rainCtx.shadowBlur = 3;
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      var a0 = smooth((t - T_LOGO0 - p.d) / T_LOGO_CV);
+      if (a0 <= 0.01) continue;
+      var q = smooth((t - T_LOGO_HOLD) / T_LOGO_DIS);
+      var x = lerp(p.sx, p.tx, a0) + (p.sx - p.tx) * q * q * 0.25;
+      var y = lerp(p.sy, p.ty, a0) + q * q * rainCv.height * 0.85;
+      var tw = 0.90 + 0.06 * Math.sin(t * 3.1 + p.ph) + 0.04 * Math.sin(t * 7.7 + p.ph * 1.7);
+      var a = a0 * clamp(tw) * (1 - q);
+      if (a <= 0.02) continue;
+      var hl = Math.exp(-Math.pow((y - scanY) / 46, 2)) * 0.55;
+      rainCtx.fillStyle = "rgba(" + Math.round(185 + 70 * Math.min(1, hl)) + ",255," + Math.round(195 + 60 * Math.min(1, hl)) + "," + Math.min(1, a + hl * 0.45).toFixed(3) + ")";
+      rainCtx.fillText(p.ch, x, y);
+    }
+    rainCtx.restore();
+  }
+
+  // ---- stage 4: contour wavefront -> colour scan (one grid, crossfaded) ----
+  function sampCell(gx, gy) {
+    var e = 0, Lv = 0, rr = 0, gg = 0, bb = 0;
+    for (var k = 0; k < 5; k++) {
+      var px = gx + (k === 1 || k === 3 ? CHW - 1 : (k === 4 ? CHW / 2 : 0));
+      var py = gy + (k === 2 || k === 3 ? CHH - 1 : (k === 4 ? CHH / 2 : 0));
+      var s = samp(px, py);
+      if (s.e > e) e = s.e;
+      if (s.L > Lv) { Lv = s.L; rr = s.r; gg = s.g; bb = s.b; }
+    }
+    return { e: e, L: Lv, r: rr, g: gg, b: bb };
+  }
+  function renderGrid(t) {
+    if (!offData) return;
+    var fade = 1 - clamp((t - (T_MASTER + 0.15)) / 0.55);
+    if (fade <= 0) return;
+    var rowsAll = Math.ceil(rainCv.height / CHH) + 1, colsAll = Math.ceil(rainCv.width / CHW) + 1;
+    var prog = clamp((t - T_COLOR) / T_COLOR_DUR);
+    var scanY = prog * (rainCv.height + 260) - 130;
+    var bandW = rainCv.height * 0.24;
+    rainCtx.textBaseline = "top";
+    rainCtx.font = Math.round(CHH * 0.86) + 'px Consolas,"Courier New",monospace';
+    for (var ci = 0; ci < colsAll; ci++) {
+      var gx = ci * CHW;
+      for (var r = 0; r < rowsAll; r++) {
+        var gy = r * CHH;
+        var wave = ((ci / colsAll) * 0.46 + (r / rowsAll) * 0.54);
+        var act = smooth((t - T_GRID - wave * T_GRID_WAVE) / T_GRID_CELL);
+        if (act <= 0.02) continue;
+        var s = sampCell(gx, gy);
+        if (s.L < 38 && s.e < 9) continue;
+        var edgeA = clamp((s.e - 12) / 70);
+        var lumA = clamp((s.L - 78) / 150) * 0.34;
+        var la = Math.max(edgeA, lumA) * act;
+        if (la < 0.07) continue;
+        var hsh = ((r * 73856093) ^ (ci * 19349663)) >>> 0;
+        var fl = 0.74 + ((hsh % 100) / 100) * 0.26;
+        var a = (0.18 + 0.82 * Math.min(1, la * 1.6)) * (0.62 + 0.38 * fl) * fade;
+        var mix = 0;
+        if (t >= T_COLOR) mix = smooth(clamp((scanY - gy) / bandW));
+        var cr = 0, cg = 255, cb = 65;
+        if (mix > 0) {
+          cr = Math.round(Math.max(30, s.r * 0.95));
+          cg = Math.round(255 * (1 - mix) + Math.max(30, s.g) * mix);
+          cb = Math.round(65 * (1 - mix) + Math.max(30, s.b) * mix);
+        }
+        var glow = Math.exp(-Math.pow((scanY - gy) / 70, 2)) * 0.8;
+        rainCtx.fillStyle = "rgba(" + cr + "," + cg + "," + cb + "," + Math.min(1, a + glow * 0.35).toFixed(3) + ")";
+        rainCtx.fillText(CHARSET[(hsh + Math.floor(t * 4)) % CHARSET.length], gx, gy + 2);
+      }
+    }
+  }
+
+  // ---- zero-flicker handover (§3.4 state machine) ----
+  function hideMaster() {
+    masterEl.style.opacity = "0";
+    masterEl.style.pointerEvents = "none";
+  }
+  function probeHandover(v) {
+    var metric = { mad: "-", psnr: "-" };
+    if (!offData) return metric;
+    try {
+      var c1 = document.createElement("canvas"); c1.width = offW; c1.height = offH;
+      var x1 = c1.getContext("2d", { willReadFrequently: true });
+      x1.drawImage(v, 0, 0, offW, offH);
+      var d1 = x1.getImageData(0, 0, offW, offH).data;
+      var sse = 0, mad = 0, n = 0;
+      for (var i = 0; i < d1.length; i += 4) {
+        var d = Math.abs(d1[i] - offData[i]) + Math.abs(d1[i + 1] - offData[i + 1]) + Math.abs(d1[i + 2] - offData[i + 2]);
+        sse += d * d; mad += d; n++;
+      }
+      var mse = sse / n / 3;
+      metric.mad = (mad / n / 3).toFixed(2);
+      metric.psnr = (10 * Math.log10(255 * 255 / Math.max(1e-6, mse))).toFixed(2);
+    } catch (e) { metric.err = e.message; }
+    return metric;
+  }
+
+  function startHandover() {
+    if (!boot.active || boot.started) return;
+    var t = bootT();
+    if (t < T_VIDEO - 0.15 || boot.phaseIndex < 0) return;
+    if (images && images.enabled()) {
+      if (boot.pendingPaused || !images.state().base.ready) return;
+      boot.started = true; activeBase = boot.phaseIndex;
+      var imageGreeting = !greeting.used && greeting.clips[boot.phaseIndex];
+      var hasImageGreeting = !!(imageGreeting && imageGreeting.sequence);
+      greeting.used = true;
+      post("bootgreeting", "", hasImageGreeting ? "started idx=" + boot.phaseIndex : "skipped");
+      post("boot", "", "handover start idx=" + boot.phaseIndex + " greeting=" + hasImageGreeting + " media=image_sequence");
+      images.pause(false); images.start();
+      if (hasImageGreeting)
+        images.event(imageGreeting.sequence, "boot-greeting", imageGreeting.gain || 1, true, true);
+      boot.videoPresented = true; boot.done = true; boot.active = false;
+      hideMaster(); fadeBoot();
+      post("boot", "", "handover done media=image_sequence");
+      return;
+    }
+    var clip = !greeting.used && greeting.clips[boot.phaseIndex];
+    var isGreeting = !!(clip && clip.url);
+    var v = el(isGreeting ? GREETING[boot.phaseIndex] : BASE[boot.phaseIndex]);
+    if (!v || !v.dataset.src) return;
+    if (v.readyState < 3 && t < 13) return;
+    if (boot.pendingPaused) return;
+    boot.started = true;
+    activeBase = boot.phaseIndex;
+    phaseToken = boot.phaseToken || null;
+    var revision = greeting.revision;
+    if (isGreeting) {
+      greeting.used = true;
+      greeting.active = boot.phaseIndex;
+      revision = ++greeting.revision;
+      v.onended = function () { finishGreeting(revision, "ended"); };
+      v.onerror = function () { finishGreeting(revision, "failed media"); };
+      post("bootgreeting", "", "started idx=" + boot.phaseIndex);
+    } else {
+      greeting.used = true;
+      post("bootgreeting", "", "skipped");
+    }
+    post("boot", "", "handover start idx=" + boot.phaseIndex + " greeting=" + isGreeting);
+    v.style.display = "block";
+    whenPresented(v, function () {
+      if (!boot.active || boot.done || (isGreeting && greeting.revision !== revision)) return;
+      boot.videoPresented = true;
+      boot.done = true;
+      boot.active = false;
+      var m = probeHandover(v);
+      hideMaster();
+      fadeBoot();
+      post("boot", "", "handover done greeting=" + isGreeting + " mad=" + m.mad + " psnr=" + m.psnr);
+    });
+    if (isGreeting) {
+      playGreeting(v, revision, true);
+      setTimeout(function () {
+        if (greeting.revision === revision && boot.active && !boot.pendingPaused)
+          finishGreeting(revision, "failed first frame");
+      }, 6000);
+    } else startBase(v, boot.phaseLoop);
+  }
+
+  function fadeBoot() {
+    if (boot.faded || !bootEl) return;
+    boot.faded = true;
+    bootEl.style.transition = "opacity " + T_BOOT_FADE_DUR + "s ease-in-out";
+    bootEl.style.opacity = "0";
+    setTimeout(function () { try { if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); } catch (e) { } }, (T_BOOT_FADE_DUR + 0.15) * 1000);
+  }
+
+  function bootFrame() {
+    if (presentationHidden) return;
+    var t = bootT();
+    bootEl.style.backgroundColor = t < T_MASTER ? "#050805" : "transparent";
+    renderTerm(t);
+    if (t < T_BOOT_FADE + T_BOOT_FADE_DUR + 0.05) renderRain(t);
+    if (t >= T_LOGO0) renderLogo(t);
+    if (t >= T_GRID) renderGrid(t);
+
+    if (boot.stageMark === 0 && t >= T_RAIN) { boot.stageMark = 1; post("boot", "", "stage rain"); }
+    if (boot.stageMark === 1 && t >= T_LOGO0) { boot.stageMark = 2; post("boot", "", "stage wordmark particles=" + particles.length); }
+    if (boot.stageMark === 2 && t >= T_GRID) { boot.stageMark = 3; post("boot", "", "stage contour"); }
+    if (boot.stageMark === 3 && t >= T_COLOR) { boot.stageMark = 4; post("boot", "", "stage color"); }
+    if (boot.stageMark === 4 && t >= T_MASTER) { boot.stageMark = 5; post("boot", "", "stage master"); }
+    if (boot.stageMark === 5 && t >= T_VIDEO) { boot.stageMark = 6; post("boot", "", "stage video"); }
+
+    // the boot layer only dissolves once something real is underneath
+    if (t >= T_BOOT_FADE && !boot.faded && (boot.masterReady || boot.videoPresented)) fadeBoot();
+
+    // Brief still dissolve; the prepared video starts as this finishes.
+    var mo = 0;
+    if (boot.masterReady) {
+      if (t < T_MASTER) mo = 0;
+      else if (t < T_MASTER + T_MASTER_DUR) { var u = (t - T_MASTER) / T_MASTER_DUR; mo = u * u * (3 - 2 * u); }
+      else mo = 1;
+    }
+    if (!boot.videoPresented && !boot.done) {
+      masterEl.style.opacity = mo.toFixed(3);
+      var breathe = 1 + 0.008 * Math.sin(Math.PI * clamp((t - 8.45) / 1.15));
+      masterEl.style.transform = "scale(" + breathe.toFixed(4) + ")";
+    }
+
+    // Highlight follows the short dissolve directly into moving video.
+    var gp = clamp((t - 8.55) / 0.65);
+    glintEl.style.opacity = (Math.sin(Math.PI * gp) * 0.9).toFixed(3);
+    glintEl.style.transform = "translateX(" + (-55 + gp * 110).toFixed(1) + "%)";
+
+    // badge: 9.15 fade in, hold, fade out by 10.9
+    var bop;
+    if (t < 9.15) bop = 0;
+    else if (t < 9.55) bop = (t - 9.15) / 0.4;
+    else if (t < 10.35) bop = 1;
+    else bop = Math.max(0, 1 - (t - 10.35) / 0.55);
+    badgeEl.style.opacity = bop.toFixed(3);
+
+    scanEl.style.opacity = (0.055 * (1 - clamp((t - 8.4) / 1.2))).toFixed(3);
+
+    startHandover();
+
+    if (t > 40 && boot.started && !boot.done && !boot.warned) {
+      boot.warned = true;
+      post("boot", "", "handover stalled >40s (master stays, never black)");
+    }
+
+    if (t < 12 || !boot.done) requestAnimationFrame(bootFrame);
+  }
+  requestAnimationFrame(bootFrame);
+
+  // Call-only presentation. All service selection and generation stay in HASHI /call.
+  var callVideo = null;
+  function callVideoReport(s, event, stage, media, reason) {
+    post("callvideo", s.context_id, JSON.stringify({
+      event: event, stage: stage, utterance_id: media ? media.utterance_id : "",
+      generation: media ? media.generation : s.generation, reason: reason || "",
+      media_time: media ? el("cv2").currentTime : 0,
+      video_width: media ? el("cv2").videoWidth : 0,
+      video_height: media ? el("cv2").videoHeight : 0,
+      audio: media ? JSON.parse(audioReport("call_video")) : null,
+      audio_paused: el("cv2").paused, audio_muted: el("cv2").muted
+    }));
+  }
+  function releaseCallVideoElement(v) {
+    v.onended = v.onerror = v.onloadeddata = null;
+    v.muted = true; v.pause(); v.style.display = "none";
+    v.removeAttribute("src"); v.load();
+  }
+  function callVideoClean(s) {
+    clearTimeout(s.visualTimer);
+    if (s.media) { clearTimeout(s.media.timer); clearInterval(s.media.progress); }
+    ["cv0", "cv1", "cv2"].forEach(function (id) { releaseCallVideoElement(el(id)); });
+  }
+  function callVideoVisual(s, stage, url, loop) {
+    if (callVideo !== s) return;
+    if (presentationHidden) {
+      ++s.revision; clearTimeout(s.visualTimer);
+      s.stage = stage; callVideoReport(s, "stage", stage, null);
+      if (stage === "entering") setTimeout(function () {
+        if (callVideo !== s || s.stage !== "entering") return;
+        callVideoVisual(s, s.ended ? "exiting" : "idle", s.ended ? s.exit : s.idle, !s.ended);
+      }, 0);
+      else if (stage === "exiting") {
+        callVideoClean(s); callVideo = null; duckBase(false); callVideoReport(s, "finished", "finished", null);
+      } else if (stage === "idle") callVideoTrySpeak(s);
+      return;
+    }
+    var revision = ++s.revision;
+    clearTimeout(s.visualTimer);
+    var index = s.active === 0 ? 1 : 0, v = el("cv" + index);
+    v.onended = v.onerror = v.onloadeddata = null;
+    v.pause(); v.muted = true; v.loop = !!loop; v.src = url;
+    function valid() { return callVideo === s && s.revision === revision; }
+    function fail(reason) {
+      if (!valid()) return;
+      callVideoClean(s); callVideo = null; duckBase(false);
+      callVideoReport(s, "visual_failed", "failed", null, reason);
+    }
+    v.onerror = function () { fail("visual_decode_failed"); };
+    s.visualTimer = setTimeout(function () { fail("visual_prepare_timeout"); }, 15000);
+    v.onloadeddata = function () {
+      if (!valid()) return;
+      v.onloadeddata = null;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { fail("visual_play_failed"); });
+      whenPresented(v, function () {
+        if (!valid()) return;
+        clearTimeout(s.visualTimer);
+        if (!loop) s.visualTimer = setTimeout(function () { fail("visual_play_timeout"); }, (v.duration + 5) * 1000);
+        var previous = el("cv" + s.active);
+        v.style.display = "block";
+        if (previous && previous !== v) releaseCallVideoElement(previous);
+        s.active = index; s.stage = stage;
+        callVideoReport(s, "stage", stage, null);
+        if (stage === "idle") callVideoTrySpeak(s);
+      });
+    };
+    v.onended = function () {
+      if (!valid()) return;
+      if (s.preview_part) {
+        if (s.preview_part === "full" && stage === "entering")
+          callVideoVisual(s, "idle", s.idle, false);
+        else if (s.preview_part === "full" && stage === "idle")
+          callVideoVisual(s, "exiting", s.exit, false);
+        else {
+          callVideoClean(s); callVideo = null; duckBase(false);
+          callVideoReport(s, "finished", "finished", null);
+        }
+      } else if (stage === "entering")
+        callVideoVisual(s, s.ended ? "exiting" : "idle", s.ended ? s.exit : s.idle, !s.ended);
+      else if (stage === "exiting") {
+        callVideoClean(s); callVideo = null; duckBase(false);
+        callVideoReport(s, "finished", "finished", null);
+      }
+    };
+    v.load();
+  }
+  function callVideoTrySpeak(s) {
+    var m = s.media, v = el("cv2");
+    if (callVideo !== s || s.ended || s.stage !== "idle" || !m || !m.ready || !m.committed || m.started) return;
+    m.started = true;
+    m.progress = setInterval(function () {
+      if (callVideo === s && s.media === m && !s.ended && s.generation === m.generation)
+        callVideoReport(s, "progress", "speaking", m);
+    }, 250);
+    s.stage = "speaking";
+    attach("cv2"); applyElementGain(v);
+    v.style.display = "block"; v.muted = false;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { callVideoMediaFailed(s, m, "media_play_failed"); });
+    whenPresented(v, function () {
+      if (callVideo === s && s.media === m && !s.ended && s.generation === m.generation)
+        callVideoReport(s, "started", "speaking", m);
+    });
+  }
+  function callVideoMediaFailed(s, m, reason) {
+    if (callVideo !== s || s.media !== m) return;
+    clearTimeout(m.timer); clearInterval(m.progress);
+    var v = el("cv2"); v.muted = true; v.pause(); v.style.display = "none";
+    s.media = null;
+    if (s.stage === "speaking") s.stage = "idle";
+    callVideoReport(s, "failed", s.stage, m, reason);
+  }
+  function callVideoBegin(options) {
+    if (callVideo) callVideoAbort(callVideo.context_id);
+    cancelGreeting("video call", true); hideMaster();
+    boot.done = true; boot.active = false; boot.started = true;
+    // fadeBoot removes the startup overlay after handover.
+    var overlay = el("boot"), badge = el("badge");
+    if (overlay) overlay.style.display = "none";
+    if (badge) badge.style.display = "none";
+    var underlay = activeBase >= 0 ? activeBase : boot.phaseIndex;
+    if (underlay >= 0) api.playPhase(underlay, true, null);
+    duckBase(true);
+    var s = options;
+    s.active = -1; s.revision = 0; s.generation = 0; s.ended = false; s.stage = "entering"; s.media = null;
+    callVideo = s;
+    var initial = s.preview_part === "idle" ? "idle" : s.preview_part === "exit" ? "exiting" : "entering";
+    callVideoReport(s, "begin", initial, null);
+    callVideoVisual(s, initial, initial === "idle" ? s.idle : initial === "exiting" ? s.exit : s.enter, false);
+  }
+  function callVideoPrepare(options) {
+    var s = callVideo;
+    if (!s || s.preview_part || s.context_id !== options.context_id || s.ended || s.generation !== options.generation) return;
+    var m = options, v = el("cv2");
+    s.media = m; m.ready = false; m.committed = false; m.started = false;
+    v.pause(); v.muted = true; v.loop = false; v.style.display = "none";
+    v.onended = function () {
+      if (callVideo !== s || s.media !== m || s.generation !== m.generation || s.ended) return;
+      clearTimeout(m.timer); clearInterval(m.progress); v.muted = true; v.pause(); v.style.display = "none";
+      s.media = null; s.stage = "idle";
+      callVideoReport(s, "completed", "idle", m);
+    };
+    v.onerror = function () { callVideoMediaFailed(s, m, "media_decode_failed"); };
+    m.timer = setTimeout(function () { callVideoMediaFailed(s, m, "media_prepare_timeout"); }, 15000);
+    v.onloadeddata = function () {
+      if (callVideo !== s || s.media !== m || s.generation !== m.generation || s.ended) return;
+      clearTimeout(m.timer);
+      if (!v.videoWidth || !isFinite(v.duration) || v.duration <= 0 || v.duration > 90) {
+        callVideoMediaFailed(s, m, "invalid_media"); return;
+      }
+      m.ready = true; callVideoReport(s, "prepared", s.stage, m);
+    };
+    v.src = m.url; v.load();
+  }
+  function callVideoCommit(options) {
+    var s = callVideo, m = s && s.media;
+    if (!s || !m || s.ended || s.context_id !== options.context_id ||
+        m.utterance_id !== options.utterance_id || s.generation !== options.generation) return;
+    m.committed = true; callVideoTrySpeak(s);
+  }
+  function callVideoInterrupt(options) {
+    var s = callVideo;
+    if (!s || s.context_id !== options.context_id || options.generation < s.generation) return;
+    s.generation = options.generation;
+    var m = s.media, v = el("cv2");
+    if (m) { clearTimeout(m.timer); clearInterval(m.progress); }
+    s.media = null; v.onloadeddata = v.onerror = v.onended = null;
+    v.muted = true; v.pause(); v.style.display = "none"; v.removeAttribute("src"); v.load();
+    if (s.stage === "speaking") { s.stage = "idle"; callVideoReport(s, "stage", "idle", null); }
+  }
+  function callVideoEnd(context) {
+    var s = callVideo;
+    if (!s || s.context_id !== context || s.ended) return;
+    callVideoInterrupt({context_id: context, generation: s.generation + 1});
+    s.ended = true;
+    if (s.stage !== "entering") callVideoVisual(s, "exiting", s.exit, false);
+  }
+  function callVideoAbort(context) {
+    var s = callVideo;
+    if (!s || s.context_id !== context) return;
+    callVideo = null; callVideoClean(s); duckBase(false);
+    callVideoReport(s, "aborted", "aborted", null);
+  }
+
+  // An opt-in, silent continuation while the event's hold token owns the stage.
+  // The departure's final frame stays underneath until a loop frame is presented.
+  var eventHoldLoop = null;
+  function stopEventHoldLoop() {
+    eventHoldLoop = null;
+    var h = el("eh");
+    if (!h) return;
+    h.onplaying = h.ontimeupdate = h.onerror = null;
+    try { h.pause(); } catch (e) { }
+    h.style.display = "none"; h.style.zIndex = "";
+    h.muted = true;
+    try { h.removeAttribute("src"); h.load(); } catch (e2) { }
+  }
+  function prepareEventHoldLoop(url, slot, token) {
+    stopEventHoldLoop();
+    if (typeof url !== "string" || !url) return null;
+    var h = el("eh");
+    if (!h) return null;
+    var s = { url: url, slot: slot, token: token, held: false, shown: false,
+      cycles: 0, lastTime: -1, lastReport: -Infinity, retries: 0, retryPending: false };
+    eventHoldLoop = s;
+    function valid() { return eventHoldLoop === s && tokens[slot] === token; }
+    function report(state) {
+      if (!valid() || !s.held) return;
+      post("holdloop", token, JSON.stringify({ state: state,
+        current_time: isFinite(h.currentTime) ? h.currentTime : 0, cycles: s.cycles }));
+      s.lastReport = performance.now();
+    }
+    function reveal() {
+      if (!valid() || !s.held || s.shown || h.paused || h.readyState < 2) return;
+      h.muted = true; h.volume = 0; h.style.display = "block"; h.style.zIndex = "2"; s.shown = true;
+      report("playing");
+    }
+    function retry() {
+      if (!valid() || !s.held || s.retryPending) return;
+      if (s.retries >= 1) {
+        try { h.pause(); } catch (e) { }
+        h.style.display = "none"; s.shown = false; report("failed");
+        return;
+      }
+      s.retries++; s.retryPending = true;
+      setTimeout(function () {
+        if (!valid() || !s.held) return;
+        s.retryPending = false; s.shown = false;
+        try { h.pause(); h.src = url; h.load(); } catch (e) { }
+        start();
+      }, 600);
+    }
+    function start() {
+      if (!valid()) return;
+      s.held = true; h.muted = true; h.volume = 0; h.loop = true;
+      // A displayed underlay can submit frames while the frozen departure covers it.
+      h.style.zIndex = "1"; h.style.display = "block";
+      try {
+        var p = h.play();
+        if (p && p.then) p.then(function () {
+          if (!valid()) return;
+          if (typeof h.requestVideoFrameCallback === "function")
+            h.requestVideoFrameCallback(function () { reveal(); });
+          else reveal();
+        }).catch(retry);
+      } catch (e) { retry(); }
+    }
+    h.onplaying = function () {
+      if (typeof h.requestVideoFrameCallback !== "function") reveal();
+    };
+    h.ontimeupdate = function () {
+      if (!valid() || !s.held || !s.shown || h.paused) return;
+      var t = h.currentTime;
+      var wrapped = s.lastTime >= 0 && t + 0.1 < s.lastTime;
+      if (wrapped) s.cycles++;
+      s.lastTime = t;
+      if (wrapped || performance.now() - s.lastReport >= 1000) report("progress");
+    };
+    h.onerror = retry;
+    h.muted = true; h.volume = 0; h.loop = true; h.src = url;
+    try { h.load(); } catch (e) { }
+    s.start = start;
+    return s;
+  }
+
+  // Visibility affects presentation only. HASHI, input and WebAudio remain alive.
+  var presentationHidden = false;
+  var hiddenHold = null;
+  function finishHeadlessVoice(state) {
+    if (speak !== state) return;
+    speak = null;
+    killSpeakSource(state);
+    hideSpeakParts();
+    duckBase(false);
+    if (images && images.enabled()) images.voice(false);
+    post("voiceended", state.token, "completed");
+  }
+  function playHeadlessVoice(state, gain) {
+    if (speak !== state || state.voiceStarted || !state.voiceBuf) return;
+    state.headless = true;
+    var source = ctx.createBufferSource();
+    source.buffer = state.voiceBuf; source.connect(gain);
+    state.src = source; state.voiceStarted = true;
+    source.onended = function () { finishHeadlessVoice(state); };
+    source.start(ctx.currentTime);
+    observeVoiceClock(state);
+    post("voicespeak", state.token, "audio-only started");
+  }
+  function restoreHiddenHold() {
+    if (!hiddenHold) return;
+    var h = hiddenHold, v = el(EV[0]);
+    activeEvent = 0; tokens[0] = h.token;
+    v._isEndHold = true; v._eventUrl = h.url; v._holdLoopUrl = h.loopUrl;
+    v.loop = false; v.src = h.url; v.style.display = "block"; v.muted = true;
+    v.onloadedmetadata = function () {
+      if (presentationHidden || hiddenHold !== h) return;
+      try { v.currentTime = h.at > 0 ? h.at : Math.max(0, v.duration - 0.05); } catch (e) { }
+      v.pause();
+    };
+    v.onseeked = function () {
+      v.pause();
+      if (!presentationHidden && hiddenHold === h && h.loopUrl) {
+        var loop = prepareEventHoldLoop(h.loopUrl, 0, h.token);
+        if (loop) loop.start();
+      }
+    };
+    v.load();
+  }
+  function setPresentationVisible(visible) {
+    var hidden = !visible;
+    if (presentationHidden === hidden) return;
+    presentationHidden = hidden;
+    document.body.style.visibility = hidden ? "hidden" : "visible";
+    if (images && images.enabled()) {
+      if (hidden && boot.active) {
+        boot.active = false; boot.done = true; greeting.used = true;
+        post("bootgreeting", "", "skipped hidden");
+        images.pause(boot.pendingPaused); images.start();
+      }
+      images.visible(visible);
+      hideMaster();
+      if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+      post("visibility", "", hidden ? "hidden" : "visible");
+      return;
+    }
+    if (hidden) {
+      cancelGreeting("hidden", false); greeting.used = true;
+      boot.active = false; boot.done = true; hideMaster();
+      if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+      if (activeEvent >= 0) {
+        var ev = el(EV[activeEvent]), tok = tokens[activeEvent];
+        if (tok && ev._isEndHold) hiddenHold = { url: ev._eventUrl || ev.src, token: tok,
+          at: ev._holdAt || 0, loopUrl: ev._holdLoopUrl };
+        if (tok && ev.onended) ev.onended();
+      }
+      stopEventHoldLoop();
+      if (speak) {
+        var state = speak;
+        state.headless = true; state.voiceFrameArm++;
+        if (state.loopTimer) clearTimeout(state.loopTimer);
+        if (state.src && state.voiceStarted) state.src.onended = function () { finishHeadlessVoice(state); };
+        else if (state.voiceBuf) playHeadlessVoice(state, ensureSpeakGain());
+        else if (state.finished || !Object.prototype.hasOwnProperty.call(state, "voiceBuf")) finishHeadlessVoice(state);
+      }
+      document.querySelectorAll("video").forEach(function (v) {
+        // cv2 carries the actual audio/video response; pausing it cuts call audio.
+        if (v.id !== "cv2") { try { v.pause(); } catch (e) { } }
+      });
+      if (callVideo && callVideo.stage === "entering")
+        callVideoVisual(callVideo, "entering", callVideo.enter, false);
+    } else {
+      if (hiddenHold) restoreHiddenHold();
+      else if (!(callVideo && callVideo.stage))
+        // Entry may have been cancelled before a base was ever displayed.
+        // Reapply the current scene through its normal presentation path.
+        api.playPhase(boot.phaseIndex, boot.phaseLoop, boot.phaseToken);
+      if (callVideo) {
+        var stage = callVideo.stage === "speaking" ? "idle" : callVideo.stage;
+        callVideoVisual(callVideo, stage, stage === "exiting" ? callVideo.exit : callVideo.idle, stage === "idle");
+        if (callVideo.media && callVideo.media.started) el("cv2").style.display = "block";
+      }
+    }
+    post("visibility", "", hidden ? "hidden" : "visible");
+  }
+  if (document.addEventListener) document.addEventListener("play", function (e) {
+    if (presentationHidden && e.target && e.target.tagName === "VIDEO" && e.target.id !== "cv2")
+      e.target.pause();
+  }, true);
+
+  var api = {
+    setPresentationVisible: setPresentationVisible,
+    presentationState: function () { return { visible: !presentationHidden, audioOnly: !!(speak && speak.headless) }; },
+    beginAudioOnly: function (url, token) {
+      if (speak) { var old = speak; speak = null; killSpeakSource(old); }
+      var gain = ensureSpeakGain();
+      if (!gain) { post("voicefailed", token, "audio unavailable"); return; }
+      var state = { token: token, src: null, voiceBuf: null, voiceStarted: false, headless: true };
+      speak = state; hideSpeakParts(); duckBase(true);
+      if (images && images.enabled()) images.voice(true);
+      fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("audio " + r.status); return r.arrayBuffer();
+      }).then(function (buffer) { return ctx.decodeAudioData(buffer); }).then(function (audio) {
+        if (speak !== state) return; state.voiceBuf = audio; playHeadlessVoice(state, gain);
+      }).catch(function () {
+        if (speak !== state) return; speak = null; killSpeakSource(state); duckBase(false);
+        if (images && images.enabled()) images.voice(false);
+        post("voicefailed", token, "audio load failed");
+      });
+    },
+    callVideoBegin: callVideoBegin,
+    callVideoPrepare: callVideoPrepare,
+    callVideoCommit: callVideoCommit,
+    callVideoInterrupt: callVideoInterrupt,
+    callVideoEnd: callVideoEnd,
+    callVideoAbort: callVideoAbort,
+    preparePackReload: function (generation) {
+      var cover = el("reload-cover");
+      if (!cover) {
+        post("packreloadsurface", String(generation || ""), "missing cover");
+        return;
+      }
+      cover.style.display = "block";
+      cover.style.backgroundColor = "#050805";
+      // Two animation frames guarantee that the opaque cover has reached the
+      // compositor before the host navigates away from the current pack.
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          post("packreloadsurface", String(generation || ""), "painted");
+        });
+      });
+    },
+    cancelPackReload: function () {
+      var cover = el("reload-cover");
+      if (cover) cover.style.display = "none";
+    },
+    setProductIdentity: function (name) {
+      if (typeof name !== "string" || !name.trim()) return;
+      BOOT_TITLE = name.trim();
+      document.title = BOOT_TITLE;
+    },
+    setAgentIdentity: function (name, onlineText, location) {
+      var badge = el("badge");
+      if (!badge) return;
+      badge.textContent = typeof name === "string" && name && typeof onlineText === "string" ? onlineText : "";
+      var node = typeof location === "string" && location.trim() ? location.trim() : "PLANET_EARTH";
+      BOOT_LOGS[2] = "> DIALING INTO MATRIX NODE: " + node + "...";
+      post("boot", "", "identity " + JSON.stringify({name: name, badge: badge.textContent, location: node}));
+    },
+    setViewport: function (mode) {
+      var m = (mode === "half" || mode === "pet") ? mode : "full";
+      document.body.setAttribute("data-viewport", m);
+    },
+
+    setImageScene: function (scene, speech) {
+      if (!images) return;
+      for (var i = 0; i < BASE.length; i++) {
+        var v = el(BASE[i]); v.pause(); v.removeAttribute("src"); v.style.display = "none";
+      }
+      images.configure(scene, speech).then(function () {
+        if (!boot.active) { images.pause(boot.pendingPaused); images.start(); }
+      });
+      images.visible(!presentationHidden);
+    },
+    playImageEvent: function (sequence, token, gain, duck) {
+      if (!images || !images.enabled()) { post("failed", token, "image renderer unavailable"); return; }
+      hideMaster();
+      images.event(sequence, token, gain, duck, false);
+    },
+    imageState: function () { return images ? images.state() : null; },
+
+    setScene: function (index, url) {
+      var v = el(BASE[index]);
+      if (!v) return;
+      if (v.dataset.src !== url) {
+        v.dataset.src = url;
+        v.src = url;
+        v.load();
+      }
+      applyElementGain(v);
+    },
+
+    setMasters: function (dayUrl, nightUrl, sunsetUrl) {
+      boot.masters.d = dayUrl || "";
+      boot.masters.n = nightUrl || "";
+      boot.masters.s = sunsetUrl || "";
+      if (boot.phaseIndex >= 0) selectMaster();
+    },
+    setBootGreetings: function (day, night) {
+      if (greeting.used) {
+        if (images && images.enabled()) post("bootgreeting", "", "skipped already consumed");
+        return;
+      }
+      greeting.clips = [day, night];
+      for (var i = 0; i < GREETING.length; i++) {
+        var clip = greeting.clips[i], v = el(GREETING[i]);
+        if (!clip || !clip.url || clip.sequence) continue;
+        v.dataset.src = v.src = clip.url;
+        var gain = Number(clip.gain);
+        v.__greetingGain = isFinite(gain) && gain > 0 ? Math.max(0.1, Math.min(4, gain)) : 1;
+        v.loop = false;
+        v.load();
+      }
+    },
+
+    playPhase: function (index, loop, token) {
+      // Keep the actual scene current even after boot or while hidden.
+      boot.phaseIndex = index; boot.phaseLoop = !!loop; boot.phaseToken = token || null;
+      if (images && images.enabled()) {
+        if (boot.active) selectMaster(); else images.start();
+        return;
+      }
+      if (presentationHidden) {
+        activeBase = index; phaseToken = token || null;
+        boot.phaseIndex = index; boot.phaseLoop = !!loop; boot.phaseToken = token || null;
+        if (!loop && token) setTimeout(function () { post("phaseEnded", token, "hidden"); }, 0);
+        return;
+      }
+      if (greeting.used) cancelGreeting("phase", false);
+      // while the boot animation owns the screen the base loop is only
+      // prepared (paused at its first frame); the handover starts it
+      if (boot.active) {
+        boot.phaseIndex = index;
+        boot.phaseLoop = !!loop;
+        boot.phaseToken = token || null;
+        var v = el(BASE[index]);
+        if (v) {
+          attach(BASE[index]);
+          // stay hidden under the boot layer; the handover
+          // reveals and starts the base loop only after the animation ends
+          v.style.display = "none";
+          try { if (v.currentTime > 0.05 || v.ended) v.currentTime = 0; } catch (e) { }
+          try { v.pause(); } catch (e2) { }
+        }
+        for (var i = 0; i < BASE.length; i++) {
+          if (i === index) continue;
+          try { el(BASE[i]).pause(); } catch (e3) { }
+          el(BASE[i]).style.display = "none";
+        }
+        selectMaster();
+        post("boot", "", "phase pending idx=" + index + " loop=" + loop);
+        return;
+      }
+      activeBase = index;
+      phaseToken = token || null;
+      for (var i = 0; i < BASE.length; i++) {
+        var v = el(BASE[i]);
+        if (i === index) {
+          attach(BASE[i]);
+          v.style.display = "block";
+          startBase(v, loop);
+        } else {
+          try { v.pause(); } catch (e) { }
+          v.style.display = "none";
+        }
+      }
+      applyGain();
+      duckBase(duckState);
+    },
+
+    playEvent: function (url, loop, token, gain, duck, hold, holdAt, holdLoopUrl) {
+      if (presentationHidden) {
+        hiddenHold = hold ? { url: url, token: token, at: holdAt || 0, loopUrl: holdLoopUrl } : null;
+        setTimeout(function () { post(hold ? "hold" : "ended", token, "hidden"); }, 0);
+        return;
+      }
+      hiddenHold = null;
+      stopEventHoldLoop();
+      cancelGreeting("event", true);
+      hideMaster();
+      var slot = activeEvent < 0 ? 0 : 1 - activeEvent;
+      // displace a clip that is still on stage
+      if (activeEvent >= 0 && activeEvent !== slot) {
+        var old = el(EV[activeEvent]);
+        var oldToken = tokens[activeEvent];
+        try { old.pause(); } catch (e) { }
+        old.style.display = "none";
+        tokens[activeEvent] = null;
+        if (oldToken && oldToken !== token) post("ended", oldToken, "displaced");
+      }
+
+      // normalize this clip's loudness to the ambient baseline so its arrival
+      // does not change the perceived level, then let it take over the audio
+      // bus (the base fades out, see duckBase)
+      var clipGain = Number(gain);
+      if (!isFinite(clipGain) || clipGain <= 0) clipGain = 1.0;
+      clipGain = Math.max(0.1, Math.min(4, clipGain));
+
+      var v = el(EV[slot]);
+      attach(EV[slot]);
+      tokens[slot] = token;
+      activeEvent = slot;
+      try {
+        fetch(url, { method: "HEAD" }).then(function (r) {
+          post("http", token, "HEAD " + r.status + " " + url);
+        }).catch(function (e) {
+          post("http", token, "HEAD ERR " + e.message + " " + url);
+        });
+      } catch (e2) { }
+      v.dataset.src = url;
+      v.src = url;
+      v._isEndHold = !!hold; v._eventUrl = url; v._holdLoopUrl = holdLoopUrl;
+      v.loop = !!loop;
+      // optional freeze timestamp declared by the pack (0 = natural end)
+      v._holdAt = (typeof holdAt === "number" && isFinite(holdAt) && holdAt > 0) ? holdAt : 0;
+      var holdLoopState = prepareEventHoldLoop(hold ? holdLoopUrl : null, slot, token);
+      v.style.display = "block";
+      applyElementGain(v);
+      duckBase(duck !== false);
+
+      var g = perGains[EV[slot]];
+      if (g && ctx) {
+        try {
+          var t0 = ctx.currentTime;
+          g.gain.cancelScheduledValues(t0);
+          g.gain.setTargetAtTime(clipGain, t0, 0.03);
+        } catch (e) { try { g.gain.value = clipGain; } catch (e2) { } }
+      }
+
+      // This machine's media stack occasionally rejects a fresh clip right
+      // after startup ("no supported source") even though the same file plays
+      // a moment later. Give every event clip one automatic reload before
+      // reporting failure, so a transient refusal never costs the event.
+      var tries = 0;
+      var retryPending = false;
+      var RETRY_DELAYS = [600, 2000, 5000];
+
+      function failEvent() {
+        if (tokens[slot] !== token) return;
+        stopEventHoldLoop();
+        tokens[slot] = null;
+        if (activeEvent === slot) activeEvent = -1;
+        v.style.display = "none";
+        var code = (v.error && v.error.code) ? v.error.code : -1;
+        post("failed", token, "media error code=" + code + " src=" + (v.currentSrc || ""));
+        if (activeEvent < 0) duckBase(false);
+      }
+
+      function scheduleRetry() {
+        if (tokens[slot] !== token) return;
+        if (retryPending) return;
+        retryPending = true;
+        if (tries >= RETRY_DELAYS.length) { retryPending = false; failEvent(); return; }
+        var delay = RETRY_DELAYS[tries];
+        tries += 1;
+        post("retry", token, "event media reload (" + tries + "/" + RETRY_DELAYS.length + ")");
+        setTimeout(function () {
+          retryPending = false;
+          if (tokens[slot] !== token) return;
+          try { v.pause(); } catch (e) { }
+          v.dataset.src = url;
+          v.src = url;
+          v.load();
+          var p2 = v.play();
+          if (p2 && p2.then) p2.then(function () {
+            v.muted = false;
+            applyElementGain(v);
+            applyGain();
+          });
+          if (p2 && p2.catch) p2.catch(function () { scheduleRetry(); });
+        }, delay);
+      }
+
+      var holdEntered = false;
+      function enterHold() {
+        if (holdEntered || tokens[slot] !== token) return;
+        holdEntered = true; v._holdAt = 0;
+        try { v.pause(); } catch (e) { }
+        post("holdstate", token, holdStateJson(v));
+        post("hold", token, "hold");
+        if (holdLoopState) holdLoopState.start();
+      }
+      // hold_at can pin a clean departure frame; zero uses the complete clip.
+      v.ontimeupdate = function () {
+        if (!v._holdAt || tokens[slot] !== token || v.currentTime < v._holdAt) return;
+        enterHold();
+      };
+      v.onended = function () {
+        if (tokens[slot] !== token) return;
+        if (hold && !v.loop) {
+          // end-hold: when "ended" fires the element already sits on its own
+          // final frame, so freezing is just a pause. Never seek here:
+          // WebView2 can report duration as NaN at that instant, and
+          // Math.max(0, (duration || 0) - 0.001) then collapses to 0 and
+          // rewinds the clip to frame 0 (it froze on a frame that still had
+          // her instead of the empty chair at the end of the clip).
+          enterHold();
+          return;
+        }
+        tokens[slot] = null;
+        if (activeEvent === slot) activeEvent = -1;
+        v.style.display = "none";
+        post("ended", token, "ended");
+        if (activeEvent < 0) duckBase(false);
+      };
+      v.onerror = function () {
+        if (tokens[slot] !== token) return;
+        var code = (v.error && v.error.code) ? v.error.code : -1;
+        post("retry", token, "media error code=" + code + " src=" + (v.currentSrc || url));
+        scheduleRetry();
+      };
+      try { v.currentTime = 0; } catch (e) { }
+      var p = v.play();
+      if (p && p.then) p.then(function () {
+        v.muted = false;
+        applyElementGain(v);
+        applyGain();
+      });
+      if (p && p.catch) p.catch(function (e) {
+        scheduleRetry();
+      });
+    },
+
+    releaseHold: function () {
+      if (images && images.enabled()) images.stopEvent();
+      hiddenHold = null;
+      stopEventHoldLoop();
+      if (activeEvent < 0) return;
+      var v = el(EV[activeEvent]);
+      v._holdAt = 0;
+      try { v.pause(); } catch (e) { }
+      v.style.display = "none";
+      tokens[activeEvent] = null;
+      activeEvent = -1;
+      duckBase(false);
+    },
+
+    stopEvent: function () {
+      if (images && images.enabled()) images.stopEvent();
+      hiddenHold = null;
+      stopEventHoldLoop();
+      if (activeEvent < 0) return;
+      var v = el(EV[activeEvent]);
+      try { v.pause(); } catch (e) { }
+      v.style.display = "none";
+      tokens[activeEvent] = null;
+      activeEvent = -1;
+      duckBase(false);
+    },
+
+    pauseBase: function (pause) {
+      boot.pendingPaused = !!pause;
+      if (images && images.enabled()) { images.pause(boot.active ? true : !!pause); return; }
+      if (greeting.active >= 0) {
+        var greetingVideo = el(GREETING[greeting.active]);
+        if (pause) greetingVideo.pause();
+        else playGreeting(greetingVideo, greeting.revision, false);
+        return;
+      }
+      if (boot.active) {
+        boot.pendingPaused = !!pause;
+        post("boot", "", "pause flag=" + !!pause);
+        return;
+      }
+      if (activeBase < 0) return;
+      var v = el(BASE[activeBase]);
+      try { if (pause) v.pause(); else v.play(); } catch (e) { }
+    },
+
+    beginSpeak: function (introUrl, loopUrl, outroUrl, audioUrl, maxLoopSeconds, token, voiceLeadSeconds) {
+      cancelGreeting("voice", true);
+      hideMaster();
+      var parts = { sp0: el("sp0"), sp1: el("sp1"), sp2: el("sp2") };
+
+      // a newer reply replaces the one on stage (C# reports the old one as
+      // interrupted; no post needed here)
+      if (speak) {
+        var oldState = speak;
+        speak = null;
+        killSpeakSource(oldState);
+      }
+      hideSpeakParts();
+
+      var g = ensureSpeakGain();
+      if (!g || !ctx) {
+        post("voicefailed", token, "no audio context");
+        return;
+      }
+
+      if (parts.sp0.dataset.src !== introUrl) {
+        parts.sp0.dataset.src = introUrl;
+        parts.sp0.src = introUrl;
+      }
+      if (parts.sp1.dataset.src !== loopUrl) {
+        parts.sp1.dataset.src = loopUrl;
+        parts.sp1.src = loopUrl;
+        parts.sp1.loop = true;   // native loop: no seeks, no seams
+      }
+      if (parts.sp2.dataset.src !== outroUrl) {
+        parts.sp2.dataset.src = outroUrl;
+        parts.sp2.src = outroUrl;
+      }
+      // the background reset may still be pending after the last reply
+      try { if (parts.sp0.currentTime > 0.5) parts.sp0.currentTime = 0; } catch (e) { }
+      try { if (parts.sp2.currentTime > 0.5) parts.sp2.currentTime = 0; } catch (e) { }
+
+      var state = {
+        token: token,
+        src: null,
+        voiceBuf: null,
+        voiceStarted: false,
+        voiceFrameArm: 0,
+        voiceLeadSeconds: typeof voiceLeadSeconds === "number" && isFinite(voiceLeadSeconds)
+          ? Math.max(0, voiceLeadSeconds) : 0,
+        natural: false,
+        finished: false,
+        phase: "intro",
+        activeId: "sp0",
+        maxLoop: (typeof maxLoopSeconds === "number" && isFinite(maxLoopSeconds) && maxLoopSeconds > 0)
+          ? maxLoopSeconds : 600,
+        loopStartAt: 0,
+        stallTicks: 0,
+        lastSeen: -1,
+        closingRetried: false
+      };
+      speak = state;
+
+      duckBase(true);
+      post("voicespeak", token, "beginSpeak " + introUrl);
+
+      fetch(audioUrl)
+        .then(function (r) {
+          if (!r.ok) throw new Error("audio " + r.status);
+          return r.arrayBuffer();
+        })
+        .then(function (buf) {
+          if (speak !== state) return;
+          return ctx.decodeAudioData(buf).then(function (ab) {
+            if (speak !== state) return;
+            state.voiceBuf = ab;
+            post("voicespeak", token,
+              "voice decoded duration=" + Math.round(ab.duration * 1000) / 1000);
+            startSpeakPlayback(state, parts, g);
+          });
+        })
+        .catch(function (e) {
+          if (speak !== state) return;
+          speak = null;
+          killSpeakSource(state);
+          hideSpeakParts();
+          duckBase(false);
+          post("voicefailed", token,
+            "audio: " + (e && e.message ? e.message : "load failed"));
+        });
+    },
+
+    // Voice-reply visual dry-run (tray Preview menu): pick up the phone,
+    // loop the talking segment for a fixed number of seconds, put the phone
+    // down. No voice audio is fetched or played — this is a visual preview
+    // only. Reuses the zero-seek three-part chain, so what the user sees is
+    // exactly the mechanism a real /v1/voice/speak reply uses.
+    previewSpeak: function (introUrl, loopUrl, outroUrl, loopSeconds, token) {
+      cancelGreeting("voice preview", true);
+      hideMaster();
+      var parts = { sp0: el("sp0"), sp1: el("sp1"), sp2: el("sp2") };
+
+      // a newer reply/preview replaces the one on stage
+      if (speak) {
+        var oldState = speak;
+        speak = null;
+        killSpeakSource(oldState);
+      }
+      hideSpeakParts();
+
+      if (parts.sp0.dataset.src !== introUrl) {
+        parts.sp0.dataset.src = introUrl;
+        parts.sp0.src = introUrl;
+      }
+      if (parts.sp1.dataset.src !== loopUrl) {
+        parts.sp1.dataset.src = loopUrl;
+        parts.sp1.src = loopUrl;
+        parts.sp1.loop = true;   // native loop: no seeks, no seams
+      }
+      if (parts.sp2.dataset.src !== outroUrl) {
+        parts.sp2.dataset.src = outroUrl;
+        parts.sp2.src = outroUrl;
+      }
+      // the background reset may still be pending after the last reply
+      try { if (parts.sp0.currentTime > 0.5) parts.sp0.currentTime = 0; } catch (e) { }
+      try { if (parts.sp2.currentTime > 0.5) parts.sp2.currentTime = 0; } catch (e) { }
+
+      var secs = Number(loopSeconds);
+      if (!isFinite(secs) || secs < 0.2) secs = 2;
+
+      var state = {
+        token: token,
+        src: null,
+        finished: false,
+        phase: "intro",
+        activeId: "sp0",
+        loopSeconds: secs,
+        loopTimer: null,
+        stallTicks: 0,
+        lastSeen: -1,
+        closingRetried: false
+      };
+      speak = state;
+
+      duckBase(true);
+      post("voicespeak", token, "previewSpeak loop=" + secs + "s");
+
+      function switchTo(phase) {
+        if (speak !== state || state.phase === phase) return;
+        state.phase = phase;
+        hideSpeakParts();
+        if (phase === "loop") {
+          parts.sp1.style.display = "block";
+          state.activeId = "sp1";
+        } else if (phase === "outro") {
+          parts.sp2.style.display = "block";
+          state.activeId = "sp2";
+        } else {
+          parts.sp0.style.display = "block";
+          state.activeId = "sp0";
+        }
+        var v = parts[state.activeId];
+        var p = v.play();
+        if (p && p.then) p.then(function () {
+          if (speak === state) post("voicespeak", token, "phase " + phase + " playing");
+        });
+        if (p && p.catch) p.catch(function (e) {
+          if (speak === state) post("voicespeak", token, "phase " + phase + " play: " + e.message);
+        });
+        state.stallTicks = 0;
+        state.lastSeen = -1;
+      }
+
+      parts.sp0.onended = function () {
+        if (speak !== state) return;
+        switchTo("loop");
+        // talk for the preview duration, then the mouth comes down
+        state.loopTimer = setTimeout(function () {
+          if (speak !== state || state.phase !== "loop") return;
+          state.finished = true;
+          switchTo("outro");
+        }, secs * 1000);
+      };
+      parts.sp2.onended = function () {
+        if (speak !== state) return;
+        speak = null;
+        if (state.loopTimer) { clearTimeout(state.loopTimer); state.loopTimer = null; }
+        parts.sp2.style.display = "none";
+        duckBase(false);
+        resetSpeakParts();
+        post("voiceended", token, "completed");
+      };
+      function onPartError(id) {
+        return function () {
+          if (speak !== state) return;
+          var v = parts[id];
+          var code = (v.error && v.error.code) ? v.error.code : -1;
+          post("voicespeak", token, id + " media error code=" + code + "; reload");
+          try { v.pause(); } catch (e) { }
+          v.load();
+          var p2 = v.play();
+          if (p2 && p2.then) p2.then(function () {
+            if (speak === state && state.activeId === id && state.finished) switchTo("outro");
+          });
+          if (p2 && p2.catch) p2.catch(function () { });
+        };
+      }
+      parts.sp0.onerror = onPartError("sp0");
+      parts.sp1.onerror = onPartError("sp1");
+      parts.sp2.onerror = onPartError("sp2");
+
+      // Stall watchdog: same protection as the real speak path — reload a
+      // frozen part once, force a clean end if even the outro never moves.
+      var stallTimer = setInterval(function () {
+        if (speak !== state) { clearInterval(stallTimer); return; }
+        var v = parts[state.activeId];
+        var t = 0;
+        try { t = v.currentTime; } catch (e) { }
+        var advanced = Math.abs(t - state.lastSeen) > 0.001;
+        state.lastSeen = t;
+        if (advanced) { state.stallTicks = 0; return; }
+        state.stallTicks += 1;
+        if (state.finished) {
+          if (state.stallTicks === 2 && !state.closingRetried) {
+            state.closingRetried = true;
+            post("voicespeak", token, "outro stalled; reload once");
+            state.stallTicks = 0;
+            state.lastSeen = -1;
+            try { v.pause(); } catch (e) { }
+            v.load();
+            var p3 = v.play();
+            if (p3 && p3.then) p3.then(function () { });
+            if (p3 && p3.catch) p3.catch(function () { });
+            return;
+          }
+          if (state.stallTicks >= 3) {
+            clearInterval(stallTimer);
+            post("voicespeak", token, "outro stalled; forced end");
+            speak = null;
+            forceEndSpeak(state);
+          }
+          return;
+        }
+        if (state.stallTicks >= 4) {
+          post("voicespeak", token, state.phase + " stalled; reload (preview continues)");
+          state.stallTicks = 0;
+          state.lastSeen = -1;
+          try { v.pause(); } catch (e) { }
+          v.load();
+          var p2 = v.play();
+          if (p2 && p2.then) p2.then(function () { });
+          if (p2 && p2.catch) p2.catch(function () { });
+        }
+      }, 3000);
+
+      // play the intro
+      parts.sp0.style.display = "block";
+      state.activeId = "sp0";
+      var p = parts.sp0.play();
+      if (p && p.then) p.then(function () {
+        if (speak !== state) return;
+        post("voicespeak", token, "intro playing");
+      });
+      if (p && p.catch) p.catch(function (e) {
+        if (speak === state) post("voicespeak", token, "intro play: " + e.message);
+      });
+    },
+
+    stopSpeak: function () {
+      if (images && images.enabled()) images.voice(false);
+      if (!speak) return;
+      var s = speak;
+      speak = null;
+      killSpeakSource(s);
+      hideSpeakParts();
+      duckBase(false);
+      resetSpeakParts();
+    },
+
+    setSpeakClips: function (introUrl, loopUrl, outroUrl) {
+      // preload the phase's three parts so a reply never pays the
+      // fresh-open stall this machine shows on new clips
+      var urls = { sp0: introUrl, sp1: loopUrl, sp2: outroUrl };
+      for (var id in urls) {
+        var v = el(id);
+        if (!urls[id] || v.dataset.src === urls[id]) continue;
+        v.dataset.src = urls[id];
+        v.src = urls[id];
+        if (id === "sp1") v.loop = true;
+        v.load();
+      }
+    },
+
+    measureAudio: function (url) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("audio " + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        if (!ensureAudio() || !ctx) throw new Error("no audio context");
+        return ctx.decodeAudioData(buf);
+      }).then(function (ab) {
+        return Math.round(ab.duration * 1000) / 1000;
+      }).catch(function (e) {
+        post("voicefailed", "", "measure: " + (e && e.message ? e.message : String(e)));
+        return -1;
+      });
+    },
+
+    stopAll: function () {
+      if (images) images.stop();
+      hiddenHold = null;
+      stopEventHoldLoop();
+      cancelGreeting("stop", false);
+      if (speak) {
+        var s = speak;
+        speak = null;
+        killSpeakSource(s);
+      }
+      hideSpeakParts();
+      for (var i = 0; i < BASE.length; i++) {
+        var b = el(BASE[i]);
+        try { b.pause(); } catch (e) { }
+        b.style.display = "none";
+      }
+      for (var k = 0; k < EV.length; k++) {
+        var e = el(EV[k]);
+        try { e.pause(); } catch (e2) { }
+        e.style.display = "none";
+        tokens[k] = null;
+      }
+      activeBase = -1;
+      activeEvent = -1;
+      duckState = false;
+      for (var id2 in perGains) {
+        if (Object.prototype.hasOwnProperty.call(perGains, id2)) {
+          try { perGains[id2].gain.value = 1; } catch (e3) { }
+        }
+      }
+      boot.active = false;
+      boot.done = true;
+      hideMaster();
+      if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+    },
+
+    setVolume: function (v) {
+      var n = Number(v);
+      if (!isFinite(n)) return;
+      volume = Math.max(0, Math.min(4, n));
+      applyGain();
+    },
+
+    audioState: function () {
+      return audioReport("probe");
+    },
+
+    probe: function () {
+      post("audio", "", audioReport("requested"));
+    },
+
+    routeSink: function (mode, endpointId, name) {
+      routeSink(mode, endpointId, name);
+    }
+  };
+
+  // Both transitions play once; stale ends from a displaced layer are inert.
+  [2, 3].forEach(function (index) {
+    el(BASE[index]).addEventListener("ended", function () {
+      if (activeBase === index) post("phaseEnded", phaseToken, index === 3 ? "sunrise" : "sunset");
+    });
+    el(BASE[index]).addEventListener("error", function () {
+      if (activeBase === index) post("failed", phaseToken, "transition decode failed");
+    });
+  });
+
+  refreshDevices();
+  try {
+    navigator.mediaDevices.addEventListener("devicechange", function () {
+      refreshDevices();
+      if (lastRoute.mode === "auto" && lastRoute.endpointId) {
+        var d = findSink(lastRoute.endpointId, lastRoute.name);
+        if (d && d.id !== currentSink.id) applySink(d.id);
+        else if (!d && currentSink.id) applySink("");
+      }
+    });
+  } catch (e) { }
+
+  api.setViewport("full");
+  function pictureInPictureStage(generic) {
+    var why = "";
+    if (boot.active || (bootEl && bootEl.parentNode)) why = "boot";
+    else if (presentationHidden) why = "hidden";
+    else if (boot.pendingPaused) why = "paused";
+    else if (callVideo) why = "call";
+    else if (speak) why = "speech";
+    else if (activeEvent >= 0 || hiddenHold) why = "event";
+    else if (greeting.active >= 0) why = "greeting";
+    else if (el("reload-cover").style.display === "block") why = "pack-reload";
+    var image = images && images.enabled(), base = activeBase >= 0 ? el(BASE[activeBase]) : null;
+    if (!why && image) {
+      if (!generic) why = "image-scene";
+      else if (!images.state().base.ready || images.state().base.paused) why = "base-unready";
+    } else if (!why && generic && (!base || base.readyState < 2 || base.paused || base.ended)) why = "base-unready";
+    return {reason:why,base:base};
+  }
+  var genericPipTimer = 0;
+  api.observeGenericPictureInPicture = function(enabled) {
+    clearInterval(genericPipTimer); genericPipTimer = 0;
+    if (!enabled) return;
+    var previous = "";
+    function check() {
+      var stage = pictureInPictureStage(true), key = stage.reason || "visible";
+      if (key === previous) return;
+      previous = key;
+      post("generic-pip-stage", "", JSON.stringify({visible:!stage.reason,reason:stage.reason}));
+    }
+    check(); genericPipTimer = setInterval(check,100);
+  };
+  if (typeof LiveSurfaceRuntime !== "undefined") api.liveSurface = LiveSurfaceRuntime.create({
+    post:post,attachAudio:attach,stage:function(){return pictureInPictureStage(false);}
+  });
+  window.hashiko = api;
+  post("ready");
+})();
+</script>
+</body>
+</html>

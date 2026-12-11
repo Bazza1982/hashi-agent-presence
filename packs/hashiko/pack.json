@@ -1,0 +1,27 @@
+{
+  "schema": "ap-pack/1",
+  "id": "hashiko",
+  "version": "1.0.14",
+  "ap_version_min": "1.7.2",
+  "kind": "full",
+  "extends": null,
+  "name": {
+    "zh": "小能",
+    "en": "Hashiko",
+    "ja": "ハシコ"
+  },
+  "description": {
+    "zh": "Agent Presence 默认角色：在窗边书桌前工作的她。",
+    "en": "Default Agent Presence character working at her desk by the window.",
+    "ja": "Agent Presence のデフォルトキャラクター。窓際の机で働く彼女。"
+  },
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "boot": {
+    "greeting_day": "smile_at_viewer",
+    "greeting_night": "smile_at_viewer_night"
+  },
+  "location": "SYD_HARBOUR_01"
+}

@@ -1,0 +1,346 @@
+{
+  "schema": "ap-frames/1",
+  "width": 1672,
+  "height": 941,
+  "anchor": "frames/p0_idle_blink/01_open_master.png",
+  "scene": "idle_alive",
+  "sequences": {
+    "idle_alive": {
+      "playback": "loop",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 400
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/lifelike_v1/b3.png",
+          "hold_ms": 1050
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/lifelike_v1/blink_closed.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/lifelike_v1/b3.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 1000
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 300
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/lifelike_v1/b3.png",
+          "hold_ms": 1200
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 500
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/lifelike_v1/blink_closed.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/lifelike_v1/b3.png",
+          "hold_ms": 1000
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 850
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 750
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/lifelike_v1/blink_closed.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 60
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 600
+        }
+      ],
+      "audio": {
+        "file": "audio/room_air.wav",
+        "gain": 1
+      }
+    },
+    "deep_breath": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 400
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/lifelike_v1/b3.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/lifelike_v1/deep1.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/lifelike_v1/deep2.png",
+          "hold_ms": 600
+        },
+        {
+          "file": "frames/lifelike_v1/deep_closed.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/lifelike_v1/deep2.png",
+          "hold_ms": 400
+        },
+        {
+          "file": "frames/lifelike_v1/deep1.png",
+          "hold_ms": 700
+        },
+        {
+          "file": "frames/lifelike_v1/b3.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/lifelike_v1/b2.png",
+          "hold_ms": 650
+        },
+        {
+          "file": "frames/lifelike_v1/b1.png",
+          "hold_ms": 550
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 650
+        }
+      ]
+    },
+    "look_down": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/lifelike_v1/down_half.png",
+          "hold_ms": 160
+        },
+        {
+          "file": "frames/lifelike_v1/down.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/lifelike_v1/down_breath.png",
+          "hold_ms": 950
+        },
+        {
+          "file": "frames/lifelike_v1/down.png",
+          "hold_ms": 1100
+        },
+        {
+          "file": "frames/lifelike_v1/down_half.png",
+          "hold_ms": 180
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 700
+        }
+      ]
+    },
+    "look_up": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 350
+        },
+        {
+          "file": "frames/lifelike_v1/up_half.png",
+          "hold_ms": 160
+        },
+        {
+          "file": "frames/lifelike_v1/up.png",
+          "hold_ms": 900
+        },
+        {
+          "file": "frames/lifelike_v1/up_breath.png",
+          "hold_ms": 950
+        },
+        {
+          "file": "frames/lifelike_v1/up.png",
+          "hold_ms": 1100
+        },
+        {
+          "file": "frames/lifelike_v1/up_half.png",
+          "hold_ms": 180
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 700
+        }
+      ]
+    },
+    "rest_eyes": {
+      "playback": "once",
+      "transition": {
+        "type": "cut",
+        "duration_ms": 0
+      },
+      "frames": [
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 450
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 90
+        },
+        {
+          "file": "frames/lifelike_v1/blink_closed.png",
+          "hold_ms": 1100
+        },
+        {
+          "file": "frames/lifelike_v1/blink_half.png",
+          "hold_ms": 100
+        },
+        {
+          "file": "frames/p0_idle_blink/01_open_master.png",
+          "hold_ms": 700
+        }
+      ]
+    }
+  }
+}

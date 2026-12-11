@@ -1,0 +1,86 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-owned visual catalogue; no claim of HASHI /call deployment.",
+    "Never put call materials into random pools.",
+    "No supplied return action: exit is a generated dissolve, not reversed walking."
+  ],
+  "purpose": "call_transition_asset_library",
+  "phases": {
+    "simple": {
+      "enter": {
+        "path": "clips/pudding_call_enter.mp4",
+        "sha256": "067ed643472751df7eb17dd2e2f4b7d14c4e9b72e7b0338e7335a6b50e8cc78e",
+        "source": "视频通话开始.mp4",
+        "source_sha256": "6467eda9847b68a28d9d7077a83d4c66b01c26c56e9364de608aa57e2b418aac",
+        "source_frames": [
+          0,
+          240
+        ],
+        "video_frames": 240,
+        "duration_seconds": 10.0,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "processing": {
+          "video_crf": 16,
+          "seam_blend_frames": 0,
+          "end_blend_frames": 8,
+          "ending_still_sha256": "05466949280c101b67ef49937149779a82a4d02da1c9838da6dac59163de90ad",
+          "audio": "digital silence",
+          "audio_gain": 0.0,
+          "rms_db": -240.0,
+          "peak_db": -240.0,
+          "decoded_silence": true
+        },
+        "poster": "posters/pudding_call_enter_first.png",
+        "poster_sha256": "885e846729e6642e34d6919b42e8fc3df78ef25fec5db702ca316ee3950abe66",
+        "end_poster": "posters/pudding_call_enter_last.png",
+        "end_poster_sha256": "a57cc136aff61b63d032aa1863feed9ea461b616fee62cffe4fb4e38ca647d04",
+        "id": "call.enter.simple",
+        "phase": "simple",
+        "loop": false,
+        "muted": true,
+        "action": "enter"
+      },
+      "exit": {
+        "path": "clips/pudding_call_exit.mp4",
+        "sha256": "2397510f4b33322d31988011c69163b4f27b9d4f79b90ebf776f878362df74bd",
+        "derived_transition": "one-second close-up to base-scene dissolve",
+        "source_images_pack_relative": [
+          "call/posters/pudding_call_idle_first.png",
+          "scenes/simple.png"
+        ],
+        "source_image_sha256": [
+          "05466949280c101b67ef49937149779a82a4d02da1c9838da6dac59163de90ad",
+          "2951dc44bd17d3df5be1de12a83f6f63093a991232203237b7a61cd37b8a7bf2"
+        ],
+        "video_frames": 24,
+        "duration_seconds": 1.0,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "processing": {
+          "video_crf": 16,
+          "seam_blend_frames": 0,
+          "audio": "digital silence",
+          "audio_gain": 0,
+          "rms_db": -240.0,
+          "peak_db": -240.0,
+          "decoded_silence": true
+        },
+        "poster": "posters/pudding_call_exit_first.png",
+        "poster_sha256": "3dbcba7e04de32f3570cb3364e1a39cb2c0ef9a24cb2efaca8c3f3c1f218798e",
+        "end_poster": "posters/pudding_call_exit_last.png",
+        "end_poster_sha256": "2e347003add40b50ccbafb9f133527059ceedc96c84223b46f49a5588b41b8de",
+        "id": "call.exit.simple",
+        "phase": "simple",
+        "loop": false,
+        "muted": true,
+        "action": "exit"
+      }
+    }
+  }
+}

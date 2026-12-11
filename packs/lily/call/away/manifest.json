@@ -1,0 +1,48 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-owned visual catalogue; no claim of HASHI /call deployment.",
+    "Never put call materials into random pools."
+  ],
+  "purpose": "call_idle_asset_library",
+  "phases": {
+    "simple": {
+      "path": "clips/lily_away_idle.mp4",
+      "sha256": "14e705da504d28d9125a397962fa5c3afcff9aeabddd172fd8282fea18224cd3",
+      "source": "接电话和回来.mp4",
+      "source_sha256": "402561e5dbdaeda3501359d859c92f3464050ecef8cf016f9a0704bb62d2b6de",
+      "source_frames": [
+        144,
+        168
+      ],
+      "video_frames": 20,
+      "duration_seconds": 0.833333,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "processing": {
+        "seam_blend_frames": 4,
+        "audio": "digital silence",
+        "audio_gain": 0.0,
+        "rms_db": -240.0,
+        "peak_db": -240.0
+      },
+      "poster": "posters/lily_away_idle_first.png",
+      "poster_sha256": "87aee932b5577b3e7b15f4599b28facb927fc856d7c6f58835d4366c58b8798b",
+      "end_poster": "posters/lily_away_idle_last.png",
+      "end_poster_sha256": "cbf2ed3b1796806fcebb6ebebe61dbab80496e4fb0291092479016adf5f5b4a5",
+      "videotts_reference": "references/lily_away_idle_512.png",
+      "reference_sha256": "29c32576aa1e9d95dab60a26c64978d8f2b24e7e1570af06fe76045890196821",
+      "reference_size": [
+        512,
+        288
+      ],
+      "id": "call.idle.simple",
+      "phase": "simple",
+      "loop": true,
+      "muted": true
+    }
+  }
+}

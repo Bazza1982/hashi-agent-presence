@@ -1,0 +1,29 @@
+[
+  {
+    "paths": [
+      "README.md"
+    ],
+    "true": [
+      "pack"
+    ],
+    "false": [
+      "native"
+    ],
+    "full": false
+  },
+  {
+    "paths": [
+      "src/Hashiko/MainWindow.xaml.cs"
+    ],
+    "true": [
+      "native"
+    ],
+    "full": false
+  },
+  {
+    "paths": [
+      "global.json"
+    ],
+    "full": true
+  }
+]

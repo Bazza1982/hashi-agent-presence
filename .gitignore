@@ -1,0 +1,47 @@
+# Build output
+dist/
+src/**/bin/
+src/**/obj/
+tests/**/bin/
+tests/**/obj/
+
+# Visual Studio / Windows cruft
+.vs/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+~$*
+
+# Audio/video working directories
+assets/hashiko/normalized/
+packs/**/normalized/
+
+# Logs & temp
+*.log
+/bridge_memory.sqlite*
+tmp/
+tool_ledger.jsonl
+tool_action_audit.jsonl
+tests/**/verification-bin/
+
+# Backup / derived files
+*.orig
+assets/hashiko/.web/
+packs/**/.web/
+assets/hashiko/events/.originals/
+packs/**/events/.originals/
+__pycache__/
+diagnostics/
+
+packs/**/.originals/
+
+# BEGIN HAP PRIVATE PACKS
+/packs/fairy/
+/packs/five_flowers/
+/packs/kasumi/
+/packs/lily_nsfw/
+/packs/luna/
+/packs/shihan/
+/packs/sunny/
+# END HAP PRIVATE PACKS

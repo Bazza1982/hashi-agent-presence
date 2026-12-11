@@ -1,0 +1,12 @@
+/* Earlier opaque widget style, retained only for native visual comparison. */
+#live-surface-widget {position:absolute;inset:0;box-sizing:border-box;padding:62px 64px;color:#edf3ee;background:radial-gradient(ellipse at 100% 0%,#2d4b47,transparent 65%),linear-gradient(120deg,#14282d,#1b2e31);font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+#pw-date {font-size:40px;letter-spacing:1px}
+#pw-weekday {font-size:32px;color:#b1c9c1;margin-top:12px}
+#pw-time {font-size:144px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:2px;margin-top:27px;line-height:1.25}
+#pw-lunar {font-size:34px;color:#c1d3c8;margin-top:22px;letter-spacing:1px}
+#pw-weather {position:absolute;top:62px;bottom:62px;left:800px;right:56px;border-left:1px solid #5b777166;padding-left:44px}
+#pw-city {font-size:37px;letter-spacing:2px;color:#c2d5cc}
+#pw-temperature {font-size:113px;font-weight:300;margin-top:20px;line-height:1.25;font-variant-numeric:tabular-nums}
+#pw-condition {font-size:36px;margin-top:9px;color:#e1e7d5}
+#pw-updated {font-size:23px;margin-top:29px;line-height:1.5;color:#b0c7c0}
+#pw-source {position:absolute;bottom:22px;right:58px;font-size:18px;color:#9ab5ad}

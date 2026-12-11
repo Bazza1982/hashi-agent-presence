@@ -1,0 +1,249 @@
+{
+  "schema_version": "ap-events/1.0",
+  "events": [
+    {
+      "id": "coffee",
+      "label": "喝饮品",
+      "label_en": "Drink",
+      "label_ja": "飲み物を飲む",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "min_interval_seconds": 180,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "coffee",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "label": "阅读翻页",
+      "label_en": "Reading",
+      "label_ja": "読書",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "min_interval_seconds": 180,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "reading",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "stretch",
+      "label": "伸展放松",
+      "label_en": "Stretch",
+      "label_ja": "ストレッチ",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 300,
+      "min_interval_seconds": 300,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "stretch",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "label": "望向窗外",
+      "label_en": "Look outside",
+      "label_ja": "窓の外を見る",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "min_interval_seconds": 180,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "window",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "hair",
+      "label": "整理头发",
+      "label_en": "Adjust hair",
+      "label_ja": "髪を整える",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 240,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "hair",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "记笔记",
+      "label_en": "Take notes",
+      "label_ja": "メモ",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "min_interval_seconds": 180,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "notes",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "thinking",
+      "label": "思考点头",
+      "label_en": "Thinking",
+      "label_ja": "考えごと",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 150,
+      "min_interval_seconds": 150,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "thinking",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "greet",
+      "label": "打招呼",
+      "label_en": "Greeting",
+      "label_ja": "ごあいさつ",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 300,
+      "min_interval_seconds": 300,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "greet",
+          "duck_base": false
+        }
+      ]
+    },
+    {
+      "id": "phone_listen",
+      "label": "电话聆听",
+      "label_en": "Phone listening",
+      "label_ja": "通話を聞く",
+      "phase": "simple",
+      "kind": "conditional",
+      "weight": 1,
+      "cooldown_seconds": 0,
+      "min_interval_seconds": 0,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "phone_listen",
+          "duck_base": true,
+          "hold_max_seconds": 1800
+        }
+      ],
+      "condition": "call.video_incoming",
+      "interrupts": true,
+      "external": false,
+      "pauses_base": true
+    },
+    {
+      "id": "phone_return",
+      "label": "通话结束返回",
+      "label_en": "End phone call",
+      "label_ja": "通話から戻る",
+      "phase": "simple",
+      "kind": "conditional",
+      "weight": 1,
+      "cooldown_seconds": 0,
+      "min_interval_seconds": 0,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "phone_return",
+          "duck_base": true,
+          "hold_max_seconds": 1800
+        }
+      ],
+      "condition": "call.hold_released",
+      "interrupts": true,
+      "external": false,
+      "pauses_base": true
+    },
+    {
+      "id": "text_feedback",
+      "label": "文字提交反馈",
+      "label_en": "Text submission feedback",
+      "label_ja": "テキスト送信",
+      "phase": "simple",
+      "kind": "conditional",
+      "weight": 1,
+      "cooldown_seconds": 2,
+      "min_interval_seconds": 2,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "text_feedback",
+          "duck_base": false
+        }
+      ],
+      "condition": "device.text_submitted",
+      "interrupts": false,
+      "external": false
+    },
+    {
+      "id": "ptt_feedback",
+      "label": "录音准备反馈",
+      "label_en": "Recording feedback",
+      "label_ja": "録音の準備",
+      "phase": "simple",
+      "kind": "conditional",
+      "weight": 1,
+      "cooldown_seconds": 2,
+      "min_interval_seconds": 2,
+      "max_interval_seconds": 1800,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "ptt_feedback",
+          "duck_base": false
+        }
+      ],
+      "condition": "device.ptt_started",
+      "interrupts": false,
+      "external": false
+    }
+  ]
+}

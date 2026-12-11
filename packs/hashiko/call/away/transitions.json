@@ -1,0 +1,128 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-native phone preview and real phone events reuse these same clips.",
+    "Idle preserves the existing frozen-seat behavior; no new motion was invented."
+  ],
+  "purpose": "call_transition_asset_library",
+  "phases": {
+    "day": {
+      "enter": {
+        "id": "call.enter.day",
+        "phase": "day",
+        "action": "enter",
+        "path": "clips/hashiko_away_enter_day.mp4",
+        "sha256": "aaa223928c4afa7cca765e2e3d0a6f412c442676625216f88c1f747e0dca9e32",
+        "source": "events/hashiko_event_answer_video_call.mp4",
+        "source_sha256": "af1fe8e8e3bcc6ad3aa008eb48a5bf1b9696a6be802340f4128cb720d84eca26",
+        "source_frames": [
+          0,
+          361
+        ],
+        "video_frames": 361,
+        "duration_seconds": 15.041667,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "loop": false,
+        "muted": true,
+        "processing": {
+          "video": "bitstream copy",
+          "audio": "digital silence"
+        },
+        "poster": "posters/hashiko_away_enter_day_first.png",
+        "poster_sha256": "084534cd9afc9c28c777b617043f2a1f901ef29dfe212fb041e9230d95ee57d0",
+        "end_poster": "posters/hashiko_away_enter_day_last.png",
+        "end_poster_sha256": "605827134e7ed57003528835b31757c0348bebb60fb8f93379013d8f6ffb2378"
+      },
+      "exit": {
+        "id": "call.exit.day",
+        "phase": "day",
+        "action": "exit",
+        "path": "clips/hashiko_away_exit_day.mp4",
+        "sha256": "30e9b3a4f5d34bf9081d240cb30c2a24485db84bbc12290f31b430ef6a655071",
+        "source": "events/hashiko_event_return_from_call.mp4",
+        "source_sha256": "327643dde90a157596de2453021b9cec9c2c38e9335f940ad1908de9b9a00722",
+        "source_frames": [
+          0,
+          240
+        ],
+        "video_frames": 240,
+        "duration_seconds": 10.0,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "loop": false,
+        "muted": true,
+        "processing": {
+          "video": "bitstream copy",
+          "audio": "digital silence"
+        },
+        "poster": "posters/hashiko_away_exit_day_first.png",
+        "poster_sha256": "1f26356e5c444628b149e56b431f42c4b45b7515bc5075fb42679865a21163d7",
+        "end_poster": "posters/hashiko_away_exit_day_last.png",
+        "end_poster_sha256": "1c27a863815f09bd5c6a3e2bd7e4d99f7b645f88266e15fec3b4f42450a5972e"
+      }
+    },
+    "night": {
+      "enter": {
+        "id": "call.enter.night",
+        "phase": "night",
+        "action": "enter",
+        "path": "clips/hashiko_away_enter_night.mp4",
+        "sha256": "6c26728872213ce36ed332aae699409a3b99f41d3a777e47443d7f1f158271ba",
+        "source": "events/hashiko_event_answer_video_call_night.mp4",
+        "source_sha256": "ce7ee01152bc953c5d758f1933fb62f064ce0a947244ab4e123c977d7fddd50e",
+        "source_frames": [
+          0,
+          250
+        ],
+        "video_frames": 250,
+        "duration_seconds": 10.416667,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "loop": false,
+        "muted": true,
+        "processing": {
+          "video": "bitstream copy",
+          "audio": "digital silence"
+        },
+        "poster": "posters/hashiko_away_enter_night_first.png",
+        "poster_sha256": "b67cb13c407c77792e65690e1a07a8bc7f1ba4c2ddc617e520490c9a2ce4e3ed",
+        "end_poster": "posters/hashiko_away_enter_night_last.png",
+        "end_poster_sha256": "1d06e04d042aca1f8565b3397800f846994e4036badf984ebd62866ff7da0f2b"
+      },
+      "exit": {
+        "id": "call.exit.night",
+        "phase": "night",
+        "action": "exit",
+        "path": "clips/hashiko_away_exit_night.mp4",
+        "sha256": "e7ba7a5192b34499fa74c1b7eaab4177eb9aa82c0bf56a953100e3f4bc9b8f94",
+        "source": "events/hashiko_event_return_from_call_night.mp4",
+        "source_sha256": "3789f2bf50f512de935446b2972e8beaa73276fbe542e9621493bf2324a129df",
+        "source_frames": [
+          0,
+          230
+        ],
+        "video_frames": 230,
+        "duration_seconds": 9.583333,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "loop": false,
+        "muted": true,
+        "processing": {
+          "video": "bitstream copy",
+          "audio": "digital silence"
+        },
+        "poster": "posters/hashiko_away_exit_night_first.png",
+        "poster_sha256": "389e28803d151709ef8a6f374ab932e04b4dba54942f9ba5b79c04c41a333b71",
+        "end_poster": "posters/hashiko_away_exit_night_last.png",
+        "end_poster_sha256": "fea2944b0461df2ef8001f4c1e8e138fd1416bf76b0623ea10e5a786f7afccca"
+      }
+    }
+  }
+}

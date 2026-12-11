@@ -1,0 +1,40 @@
+{
+  "schema": "ap-live-surface/1",
+  "id": "lily.television",
+  "scene": "scenes/simple.mp4",
+  "sceneSha256": "c3dfd76eaa9ff80b198a0cac838b4a740dcfce432a62bafbfa967f0ab26482bb",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "contentWidth": 1280,
+  "contentHeight": 600,
+  "corners": [
+    [
+      0.08046875,
+      0.09583333333333334
+    ],
+    [
+      0.5578125,
+      0.10555555555555556
+    ],
+    [
+      0.55625,
+      0.49027777777777776
+    ],
+    [
+      0.08046875,
+      0.4930555555555556
+    ]
+  ],
+  "widget": {
+    "city": "悉尼",
+    "cityNames": { "zh": "悉尼", "en": "Sydney", "ja": "シドニー" },
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "timeZone": "Australia/Sydney"
+  },
+  "card": {
+    "title": "今天学一点新知识",
+    "body": "把复杂的问题，一步一步讲清楚。",
+    "status": "准备就绪"
+  }
+}

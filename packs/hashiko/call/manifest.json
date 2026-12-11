@@ -1,0 +1,72 @@
+{
+  "catalogue_version": 1,
+  "purpose": "call_idle_asset_library",
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "Use only while a call is active and the agent is not speaking.",
+    "Do not register these as random/periodic events.",
+    "Keep muted. Only the active speech/video output should carry dialogue audio.",
+    "References are derived from each idle loop's own first frame."
+  ],
+  "phases": {
+    "day": {
+      "id": "call.idle.day",
+      "phase": "day",
+      "path": "clips/hashiko_call_idle_day.mp4",
+      "loop": true,
+      "muted": true,
+      "duration_seconds": 14.708333,
+      "video_frames": 353,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "poster": "posters/hashiko_call_idle_day.png",
+      "videotts_reference": "references/hashiko_call_reference_day_512.png",
+      "reference_size": [
+        512,
+        288
+      ],
+      "sha256": "1b8337a523ff01790d857614bd5d130f39d724a41459d6cc0d645ee9651d31b9",
+      "poster_sha256": "db82d99130cbfd434d5c873dcf841633f7fc73be0ccb565f5b69a72e1d2506b5",
+      "reference_sha256": "b1eaa2e9c96909c702eb8871ceeb300b333f36459bbd78ed8839bfd2fcc552d0",
+      "source_sha256": "091a6e7d37e9ec23508fbb211b9ee71a78c6eb4ee4d93f975eafe1a76d4b29b8",
+      "processing": {
+        "seam_blend_frames": 8,
+        "seam_blend_seconds": 0.3333333333333333,
+        "loop_rotation_source_start_frame": 8,
+        "encoder": "libx264 CRF16",
+        "audio": "digital silence, AAC 44.1kHz stereo"
+      }
+    },
+    "night": {
+      "id": "call.idle.night",
+      "phase": "night",
+      "path": "clips/hashiko_call_idle_night.mp4",
+      "loop": true,
+      "muted": true,
+      "duration_seconds": 14.708333,
+      "video_frames": 353,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "poster": "posters/hashiko_call_idle_night.png",
+      "videotts_reference": "references/hashiko_call_reference_night_512.png",
+      "reference_size": [
+        512,
+        288
+      ],
+      "sha256": "6c49c6a6126467d6acddc10474343a589f6649385ab94bc5fb9246f4e5bde6bf",
+      "poster_sha256": "4ecf8ab7504760137ea8c6a20b0bd3a11f9f0fe8e4df10660144e9756d13dc5d",
+      "reference_sha256": "c3fab197c9195c7d1a5823ad258941280c259b84f2cd1ce09f03c07d0c8201f7",
+      "source_sha256": "330d4affd5a980871e24014e25ae4ab1b3a4bc54279d19298865c7f25e79c4de",
+      "processing": {
+        "seam_blend_frames": 8,
+        "seam_blend_seconds": 0.3333333333333333,
+        "loop_rotation_source_start_frame": 8,
+        "encoder": "libx264 CRF16",
+        "audio": "digital silence, AAC 44.1kHz stereo"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "ap-pack/2",
+  "id": "ellie",
+  "version": "1.0.0",
+  "ap_version_min": "1.9.0",
+  "kind": "simple",
+  "media_mode": "image_sequence",
+  "required_capabilities": [
+    "image_sequences.v1"
+  ],
+  "presentation_manifest": "manifests/frame-sequences.json",
+  "name": {
+    "zh": "艾莉",
+    "en": "Ellie",
+    "ja": "エリー"
+  },
+  "location": "TOKYO_STUDY",
+  "boot": {
+    "greeting_simple": "greet"
+  },
+  "description": {
+    "zh": "东京黄昏书房图片角色包：呼吸眨眼待机、八组随机动作、启动问候、语音表情及电话聆听。",
+    "en": "Tokyo study frame pack: breathing idle, eight actions, greeting, speech expressions and phone listening.",
+    "ja": "東京の書斎。呼吸、まばたき、8種の動作、ごあいさつ、音声表情、通話の待機。"
+  },
+  "authors": [
+    "Barry Li",
+    "HASHI integration"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect."
+}

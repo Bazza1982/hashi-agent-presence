@@ -1,0 +1,23 @@
+{
+  "schema": "ap-voice/1.1",
+  "default_voice": "hashi_managed",
+  "voices": [
+    {
+      "id": "hashi_managed",
+      "engine": "reserved",
+      "params": {
+        "pitch": 1,
+        "rate": 1
+      },
+      "lines": {}
+    }
+  ],
+  "speak": {
+    "simple": {
+      "clip": "lily_reply.mp4",
+      "loop_from": 3.5,
+      "loop_to": 9.666666666666666,
+      "max_loop_seconds": 600
+    }
+  }
+}

@@ -1,0 +1,560 @@
+{
+  "schema_version": "ap-events/1.0",
+  "notes": [
+    "Schema: ap-events/1.0 (SPEC-AgentPresence.md §3.4). Compatible with the legacy hashiko-events/1.3 fields.",
+    "Every event MUST declare phase: day or night. Events without a valid phase are rejected at load time.",
+    "Day events may only be scheduled while the day scene is active; night events only while the night scene is active.",
+    "periodic = random idle behaviours (probability-window scheduling, SPEC §5); conditional = triggered by the interaction device.",
+    "external = whether the local API may trigger this event (POST /v1/events/{id}/trigger). Default: conditional=true, periodic=false.",
+    "Labels are multilingual: label (zh), label_en, label_ja. A missing language falls back to the next available one.",
+    "Clip paths are relative to this manifest folder.",
+    "Audio rule 1: event clips must NOT contain keyboard typing sounds. All clips are de-clicked with scripts/clean_event_audio.py (original files kept in events/.originals).",
+    "Audio rule 2: audio_gain brings the cleaned clip to the keyboard-bed baseline: the base scenes' typing bed mastered to a -41 dB mean.",
+    "duck_base=true for every event: the base audio (typing included) fades out while an event plays, so typing is only heard while Hashiko is actually typing in the base scene.",
+    "Use scripts/validate_pack.py and scripts/clean_event_audio.py when adding new event clips."
+  ],
+  "events": [
+    {
+      "id": "smile_at_viewer",
+      "label": "微笑看镜头",
+      "label_en": "Smile at viewer",
+      "label_ja": "カメラに微笑む",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 480,
+      "weight": 3,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_smile_at_viewer.mp4",
+          "loop": false,
+          "audio_gain": 1.06,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "drink_water",
+      "label": "喝口水",
+      "label_en": "Sip of water",
+      "label_ja": "水を一口",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 900,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_drink_water.mp4",
+          "loop": false,
+          "audio_gain": 1.84,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "gaze_outside",
+      "label": "望向窗外",
+      "label_en": "Gaze outside",
+      "label_ja": "窓の外を見る",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 600,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_gaze_outside.mp4",
+          "loop": false,
+          "audio_gain": 4.0,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "check_phone",
+      "label": "看一眼手机",
+      "label_en": "Check phone",
+      "label_ja": "スマホを確認",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 720,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_check_phone.mp4",
+          "loop": false,
+          "audio_gain": 2.58,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "write_notes",
+      "label": "低头写笔记",
+      "label_en": "Write notes",
+      "label_ja": "メモを書く",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 1200,
+      "weight": 1,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_write_notes.mp4",
+          "loop": false,
+          "audio_gain": 1.32,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "tidy_hair",
+      "label": "捋头发",
+      "label_en": "Tidy hair",
+      "label_ja": "髪を整える",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 600,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_tidy_hair.mp4",
+          "loop": false,
+          "audio_gain": 1.02,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "neck_stretch",
+      "label": "转头放松",
+      "label_en": "Neck stretch",
+      "label_ja": "首を伸ばす",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 720,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_neck_stretch.mp4",
+          "loop": false,
+          "audio_gain": 1.06,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "lean_back_stretch",
+      "label": "靠椅背伸懒腰",
+      "label_en": "Lean back stretch",
+      "label_ja": "背もたれでストレッチ",
+      "phase": "day",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 900,
+      "weight": 1,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_lean_back_stretch.mp4",
+          "loop": false,
+          "audio_gain": 0.36,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "yawn_shy_smile",
+      "label": "打哈欠 · 不好意思笑",
+      "label_en": "Yawn, shy smile",
+      "label_ja": "あくび・照れ笑い",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 600,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_yawn_shy_smile.mp4",
+          "loop": false,
+          "audio_gain": 0.37,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "rub_eyes",
+      "label": "揉眼睛 · 按眼眶",
+      "label_en": "Rub eyes",
+      "label_ja": "目をこする",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 720,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_rub_eyes.mp4",
+          "loop": false,
+          "audio_gain": 1.13,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "leave_and_return",
+      "label": "离开 · 夜景快进 · 回来",
+      "label_en": "Leave and return",
+      "label_ja": "席を外して戻る",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 1200,
+      "weight": 1,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_leave_and_return.mp4",
+          "loop": false,
+          "audio_gain": 2.89,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "stand_at_window",
+      "label": "站起来看夜景",
+      "label_en": "Stand at window",
+      "label_ja": "窓辺に立つ",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 900,
+      "weight": 1,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_stand_at_window.mp4",
+          "loop": false,
+          "audio_gain": 1.62,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "ptt_acknowledge_day",
+      "label": "开始录音：微笑回应",
+      "label_en": "Start recording: acknowledge",
+      "label_ja": "録音開始：微笑んで応答",
+      "phase": "day",
+      "kind": "conditional",
+      "condition": "device.ptt_started",
+      "cooldown_seconds": 6,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_smile_at_viewer.mp4",
+          "loop": false,
+          "audio_gain": 1.06,
+          "duck_base": true
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "ptt_acknowledge_night",
+      "label": "开始录音：微笑回应",
+      "label_en": "Start recording: acknowledge",
+      "label_ja": "録音開始：微笑んで応答",
+      "phase": "night",
+      "kind": "conditional",
+      "condition": "device.ptt_started",
+      "cooldown_seconds": 6,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_smile_at_viewer_night.mp4",
+          "loop": false,
+          "audio_gain": 3.6,
+          "duck_base": true
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "text_note_taken_day",
+      "label": "文字：记下您的话（日）",
+      "label_en": "Text: note taken (day)",
+      "label_ja": "文字：メモを取る（昼）",
+      "phase": "day",
+      "kind": "conditional",
+      "condition": "device.text_submitted",
+      "cooldown_seconds": 15,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_write_notes.mp4",
+          "loop": false,
+          "audio_gain": 1.32,
+          "duck_base": true
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "video_call_answer",
+      "label": "接听视频电话（离席）",
+      "label_en": "Answer video call (away)",
+      "label_ja": "ビデオ通話に出る（離席）",
+      "phase": "day",
+      "kind": "conditional",
+      "condition": "call.video_incoming",
+      "cooldown_seconds": 0,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "../call/away/clips/hashiko_away_enter_day.mp4",
+          "loop": false,
+          "audio_gain": 0,
+          "duck_base": true,
+          "end_hold": true,
+          "hold_max_seconds": 1800
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "video_call_return_day",
+      "label": "打完电话回来",
+      "label_en": "Return from call",
+      "label_ja": "通話から戻る",
+      "phase": "day",
+      "kind": "conditional",
+      "condition": "call.hold_released",
+      "cooldown_seconds": 0,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "../call/away/clips/hashiko_away_exit_day.mp4",
+          "loop": false,
+          "audio_gain": 0,
+          "duck_base": true
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "video_call_answer_night",
+      "label": "接听视频电话（离席·夜）",
+      "label_en": "Answer video call (away, night)",
+      "label_ja": "ビデオ通話に出る（離席・夜）",
+      "phase": "night",
+      "kind": "conditional",
+      "condition": "call.video_incoming",
+      "cooldown_seconds": 0,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "../call/away/clips/hashiko_away_enter_night.mp4",
+          "loop": false,
+          "audio_gain": 0,
+          "duck_base": true,
+          "end_hold": true,
+          "hold_max_seconds": 1800
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "video_call_return_night",
+      "label": "打完电话回来（夜）",
+      "label_en": "Return from call (night)",
+      "label_ja": "通話から戻る（夜）",
+      "phase": "night",
+      "kind": "conditional",
+      "condition": "call.hold_released",
+      "cooldown_seconds": 0,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "../call/away/clips/hashiko_away_exit_night.mp4",
+          "loop": false,
+          "audio_gain": 0,
+          "duck_base": true
+        }
+      ],
+      "external": true
+    },
+    {
+      "id": "shy_night",
+      "label": "害羞了",
+      "label_en": "Feeling shy",
+      "label_ja": "照れる",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 900,
+      "weight": 2,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_shy_night.mp4",
+          "loop": false,
+          "audio_gain": 0.95,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "smile_at_viewer_night",
+      "label": "微笑看镜头",
+      "label_en": "Smile at viewer",
+      "label_ja": "カメラに微笑む",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 480,
+      "weight": 3,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_smile_at_viewer_night.mp4",
+          "loop": false,
+          "audio_gain": 3.6,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "wink_night",
+      "label": "抛媚眼",
+      "label_en": "Wink",
+      "label_ja": "ウインク",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 900,
+      "weight": 1,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_wink_night.mp4",
+          "loop": false,
+          "audio_gain": 4.0,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    },
+    {
+      "id": "look_in_mirror_night",
+      "label": "照镜子",
+      "label_en": "Look in the mirror",
+      "label_ja": "鏡を見る",
+      "phase": "night",
+      "kind": "periodic",
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600,
+      "cooldown_seconds": 1200,
+      "weight": 1,
+      "interrupts": true,
+      "pauses_base": false,
+      "clips": [
+        {
+          "id": "main",
+          "path": "hashiko_event_look_in_mirror_night.mp4",
+          "loop": false,
+          "audio_gain": 4.0,
+          "duck_base": true
+        }
+      ],
+      "external": false
+    }
+  ]
+}

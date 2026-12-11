@@ -1,0 +1,52 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-owned visual catalogue; no claim of HASHI /call deployment.",
+    "Never put call materials into random pools."
+  ],
+  "purpose": "call_idle_asset_library",
+  "phases": {
+    "simple": {
+      "path": "clips/lily_call_idle.mp4",
+      "sha256": "12f44810f2f991fe4b9245bad24c5e00657f2521f963c557e5d59dcea3fdd0a7",
+      "source": "视频通话.mp4",
+      "source_sha256": "de3ac373b410c12f4e8acd49b7a51b57086cf9a790b6d26620e6578d9e19cfd1",
+      "source_frames": [
+        0,
+        241
+      ],
+      "video_frames": 241,
+      "duration_seconds": 10.041667,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "processing": {
+        "video_crf": 10,
+        "seam_blend_frames": 0,
+        "tail_blend_frames": 12,
+        "complete_duration_preserved": true,
+        "watermark": "registered same-source clean-frame repair",
+        "audio": "digital silence",
+        "audio_gain": 0,
+        "rms_db": -240,
+        "peak_db": -240
+      },
+      "poster": "posters/lily_call_idle_first.png",
+      "poster_sha256": "8b3553d50e7d02a3a3dd1b2ad09d019efc37f539c90c4f51503bc569e1676b9f",
+      "end_poster": "posters/lily_call_idle_last.png",
+      "end_poster_sha256": "de3a9a3d7ffcaa27012dd6224d1a305791bbadd317277a9a0ac91bf2ffa28a8f",
+      "videotts_reference": "references/lily_call_idle_512.png",
+      "reference_sha256": "808fe186dd0a1eda32690198a3a0f97cd83f1e6c95854124ea754558f2133c24",
+      "reference_size": [
+        512,
+        288
+      ],
+      "id": "call.idle.simple",
+      "phase": "simple",
+      "loop": true,
+      "muted": true
+    }
+  }
+}

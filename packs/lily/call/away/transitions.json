@@ -1,0 +1,76 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-owned visual catalogue; no claim of HASHI /call deployment.",
+    "Never put call materials into random pools."
+  ],
+  "purpose": "call_transition_asset_library",
+  "phases": {
+    "simple": {
+      "enter": {
+        "path": "clips/lily_away_enter.mp4",
+        "sha256": "7a71e93b10c8406236c4b7efe6a229aa4a20117e01d84034fcb0fa09a84e40e4",
+        "source": "接电话和回来.mp4",
+        "source_sha256": "402561e5dbdaeda3501359d859c92f3464050ecef8cf016f9a0704bb62d2b6de",
+        "source_frames": [
+          0,
+          168
+        ],
+        "video_frames": 168,
+        "duration_seconds": 7.0,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "processing": {
+          "seam_blend_frames": 0,
+          "audio": "digital silence",
+          "audio_gain": 0.0,
+          "rms_db": -240.0,
+          "peak_db": -240.0
+        },
+        "poster": "posters/lily_away_enter_first.png",
+        "poster_sha256": "dd0436345448051981861b0ed798313df49314125e9219e7eb242ca6a5e3e9f2",
+        "end_poster": "posters/lily_away_enter_last.png",
+        "end_poster_sha256": "a9e17c6608812035884f6b443c200b5f6034257a44a4e0bcc130753e0fc4aac4",
+        "id": "call.enter.simple",
+        "phase": "simple",
+        "loop": false,
+        "muted": true,
+        "action": "enter"
+      },
+      "exit": {
+        "path": "clips/lily_away_exit.mp4",
+        "sha256": "fea84c9da3ea5be2aa0b8992677bd7f256915555c66f186047be907f645b463d",
+        "source": "接电话和回来.mp4",
+        "source_sha256": "402561e5dbdaeda3501359d859c92f3464050ecef8cf016f9a0704bb62d2b6de",
+        "source_frames": [
+          168,
+          361
+        ],
+        "video_frames": 193,
+        "duration_seconds": 8.041667,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "processing": {
+          "seam_blend_frames": 0,
+          "audio": "digital silence",
+          "audio_gain": 0.0,
+          "rms_db": -240.0,
+          "peak_db": -240.0
+        },
+        "poster": "posters/lily_away_exit_first.png",
+        "poster_sha256": "e803649b0f722f4da4345d3ed0607dfb8937af36be2495de0b602b3adb3fd819",
+        "end_poster": "posters/lily_away_exit_last.png",
+        "end_poster_sha256": "a5a853e6f777684ff0ff41679dcdb687919a147d5cd36743baf5940c169ff398",
+        "id": "call.exit.simple",
+        "phase": "simple",
+        "loop": false,
+        "muted": true,
+        "action": "exit"
+      }
+    }
+  }
+}

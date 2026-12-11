@@ -1,0 +1,27 @@
+{
+  "schema": "ap-pack/1.1",
+  "id": "pudding",
+  "version": "1.0.2",
+  "ap_version_min": "1.8.1",
+  "kind": "simple",
+  "video_tts_supported": false,
+  "extends": null,
+  "name": {
+    "zh": "布丁",
+    "en": "Pudding",
+    "ja": "プリン"
+  },
+  "location": "PLANET_EARTH",
+  "description": {
+    "zh": "橘白猫布丁的固定场景简化角色包；含打招呼随机动作、启动和切换问候，以及走近镜头的视频通话画面，暂不含电话离场。",
+    "en": "Pudding the cat: a fixed-scene companion with a greeting action, startup greeting and camera-call visuals; no away-phone assets.",
+    "ja": "茶白猫プリンの固定シーン・シンプルパック。ごあいさつ、起動と切替時の挨拶、ビデオ通話の映像に対応。電話離席は未収録。"
+  },
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "boot": {
+    "greeting_simple": "greet"
+  }
+}

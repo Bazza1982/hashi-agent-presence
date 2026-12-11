@@ -1,0 +1,28 @@
+{
+  "schema": "ap-pack/2",
+  "id": "kai",
+  "version": "1.1.0",
+  "ap_version_min": "1.9.0",
+  "kind": "simple",
+  "media_mode": "image_sequence",
+  "required_capabilities": [
+    "image_sequences.v1"
+  ],
+  "presentation_manifest": "manifests/frame-sequences.json",
+  "name": {
+    "zh": "凯",
+    "en": "Kai",
+    "ja": "カイ"
+  },
+  "location": "SYDNEY_HARBOUR",
+  "description": {
+    "zh": "P1 图片动作实验：局部肩胸呼吸、眨眼、视线变化和四项随机动作，含轻声室内底噪。",
+    "en": "P1 still-image life study: local breathing, blinks, gaze changes, four random actions and quiet room air.",
+    "ja": "P1静止画実験。呼吸、まばたき、目線、4種のランダム動作と静かな室内音。"
+  },
+  "authors": [
+    "Barry Li",
+    "HASHI integration"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect."
+}

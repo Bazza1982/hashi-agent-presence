@@ -1,0 +1,68 @@
+{
+  "schema": "ap-live-surface/2",
+  "id": "hashiko.window",
+  "presentation": "window",
+  "widget": {
+    "city": "悉尼",
+    "cityNames": { "zh": "悉尼", "en": "Sydney", "ja": "シドニー" },
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "timeZone": "Australia/Sydney"
+  },
+  "scenes": [
+    {
+      "scene": "scenes/day.mp4",
+      "sceneSha256": "a8f7f5f29e6f7856c00e7bd11d8897d6d898bea5efe03f73bd8323987e489483",
+      "sourceWidth": 1280,
+      "sourceHeight": 720,
+      "contentWidth": 1000,
+      "contentHeight": 800,
+      "corners": [
+        [
+          0.0171875,
+          0.05
+        ],
+        [
+          0.2375,
+          0.05277777777777778
+        ],
+        [
+          0.23671875,
+          0.38333333333333336
+        ],
+        [
+          0.01640625,
+          0.38055555555555554
+        ]
+      ],
+      "theme": "day"
+    },
+    {
+      "scene": "scenes/night.mp4",
+      "sceneSha256": "bef956ad642b9a91c180b190a6c3c84116b28062d95ea8929f11b95f48c97480",
+      "sourceWidth": 1280,
+      "sourceHeight": 720,
+      "contentWidth": 1000,
+      "contentHeight": 800,
+      "corners": [
+        [
+          0.0171875,
+          0.05
+        ],
+        [
+          0.2375,
+          0.05277777777777778
+        ],
+        [
+          0.23671875,
+          0.38333333333333336
+        ],
+        [
+          0.01640625,
+          0.38055555555555554
+        ]
+      ],
+      "theme": "night"
+    }
+  ]
+}

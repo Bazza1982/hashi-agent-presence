@@ -1,0 +1,290 @@
+{
+  "schema": "ap-simple-recipe/1",
+  "id": "lily",
+  "version": "1.0.5",
+  "name": {
+    "zh": "小蕾",
+    "en": "Lily",
+    "ja": "つぼみ"
+  },
+  "sources": [
+    {
+      "path": "人物卡.png",
+      "sha256": "e08288a574991dc756fe99a251ace489c0f4e4e3ed85a92fc300ba08ed01bea2"
+    },
+    {
+      "path": "回复消息.mp4",
+      "sha256": "e847213621580f456c88de5cbc8052484e5695bfa13bff430bad82b4b879ce0e"
+    },
+    {
+      "path": "回复语音消息.png",
+      "sha256": "c507f6b22a82bf4778970fc25d9280af974e326b44e7e48fb287c05153a46a50"
+    },
+    {
+      "path": "对镜头笑.mp4",
+      "sha256": "640e4dbef8b5494ca1bd7b68282433a8ecd9f09f60bc296630191a430eee3862"
+    },
+    {
+      "path": "接电话和回来.mp4",
+      "sha256": "402561e5dbdaeda3501359d859c92f3464050ecef8cf016f9a0704bb62d2b6de"
+    },
+    {
+      "path": "普通循环.mp4",
+      "sha256": "0983e6b6b7ff5e5be99ee0d5737b02c597e2e0b0504eb9dab80d7d469b0b6e28"
+    },
+    {
+      "path": "普通循环母图.png",
+      "sha256": "15e0b121d4231e92ee94750d807da394bbfece4d70cfb22a01a6eaf9069be641"
+    },
+    {
+      "path": "视频通话.png",
+      "sha256": "edd1a10fb4c9325979802eb3d8a25f73774e34aa81c6ada9b1980fd5796f07ac"
+    },
+    {
+      "path": "视频通话镜头推拉待机.mp4",
+      "sha256": "330680b5ca58a7dbff88a293d7fffd96c99ed202acbf360f76c124a49f2083f9"
+    },
+    {
+      "path": "随机动作 - 人物亮相.mp4",
+      "sha256": "58cf5d1aa103502515253b34d3e79d861ba75a1b421f68c6588c9bc8e0143605"
+    },
+    {
+      "path": "随机动作 - 喝水.mp4",
+      "sha256": "ad24af4559b7dd473f67ce263520910be5138b618a82b8eda37a5eaa4d20a0d9"
+    },
+    {
+      "path": "新随机动作/伸懒腰.mp4",
+      "sha256": "023459e92efe6aefe731f49fe2d24d30aedffa8874c051f967d6d60150d8611b"
+    },
+    {
+      "path": "新随机动作/叹气.mp4",
+      "sha256": "1ab2436a8329afe76f179dd45f5056f8b2bf6cc8ec4430e3bdbea50b66b4ecbe"
+    },
+    {
+      "path": "新随机动作/喝水.mp4",
+      "sha256": "ea8a6a6bbd9216a9044ec7e485f13d96cb0b7cc8aab995514e3d10253e92a71f"
+    },
+    {
+      "path": "新随机动作/捋头发.mp4",
+      "sha256": "1a4d0dfa6bf340a6f013f467165a7ef62ca970f31b1dcd93f196bc4b2c9c7f6d"
+    },
+    {
+      "path": "新随机动作/看手机.mp4",
+      "sha256": "1c90fb14a4df56463b9a49187b54c711ed69809dadab4327454519c57b7531f0"
+    },
+    {
+      "path": "新随机动作/记笔记.mp4",
+      "sha256": "828fa611df06b644d07ee656c828d2546e96c99f9c5b18a17427488cff3c020b"
+    },
+    {
+      "path": "视频通话.mp4",
+      "sha256": "de3ac373b410c12f4e8acd49b7a51b57086cf9a790b6d26620e6578d9e19cfd1"
+    },
+    {
+      "path": "processed/lily_call_full_clean.mp4",
+      "sha256": "12f44810f2f991fe4b9245bad24c5e00657f2521f963c557e5d59dcea3fdd0a7"
+    }
+  ],
+  "scene": {
+    "source": "普通循环.mp4",
+    "frames": [
+      0,
+      361
+    ],
+    "seam_frames": 8
+  },
+  "periodic": [
+    {
+      "id": "smile",
+      "source": "对镜头笑.mp4",
+      "frames": [
+        0,
+        361
+      ],
+      "label": "微笑看镜头",
+      "label_en": "Smile at viewer",
+      "label_ja": "カメラに微笑む",
+      "weight": 3,
+      "cooldown_seconds": 480
+    },
+    {
+      "id": "show_dress",
+      "source": "随机动作 - 人物亮相.mp4",
+      "frames": [
+        0,
+        361
+      ],
+      "label": "起身亮相 · 转一圈",
+      "label_en": "Stand up and twirl",
+      "label_ja": "立ってひと回り",
+      "weight": 1,
+      "cooldown_seconds": 1800
+    },
+    {
+      "id": "drink_water",
+      "source": "随机动作 - 喝水.mp4",
+      "frames": [
+        0,
+        361
+      ],
+      "label": "喝水 · 小插曲",
+      "label_en": "Drink water and react",
+      "label_ja": "水を飲んでひと息",
+      "weight": 1,
+      "cooldown_seconds": 1200
+    },
+    {
+      "id": "stretch",
+      "source": "新随机动作/伸懒腰.mp4",
+      "frames": [
+        0,
+        193
+      ],
+      "label": "伸懒腰",
+      "label_en": "Stretch",
+      "label_ja": "伸びをする",
+      "weight": 2,
+      "cooldown_seconds": 900
+    },
+    {
+      "id": "sigh",
+      "source": "新随机动作/叹气.mp4",
+      "frames": [
+        0,
+        193
+      ],
+      "label": "叹气",
+      "label_en": "Sigh",
+      "label_ja": "ため息をつく",
+      "weight": 1,
+      "cooldown_seconds": 900
+    },
+    {
+      "id": "drink_water_short",
+      "source": "新随机动作/喝水.mp4",
+      "frames": [
+        0,
+        193
+      ],
+      "label": "喝水 · 日常",
+      "label_en": "Drink water",
+      "label_ja": "水を飲む",
+      "weight": 2,
+      "cooldown_seconds": 900
+    },
+    {
+      "id": "adjust_hair",
+      "source": "新随机动作/捋头发.mp4",
+      "frames": [
+        0,
+        193
+      ],
+      "label": "捋头发",
+      "label_en": "Adjust hair",
+      "label_ja": "髪を整える",
+      "weight": 2,
+      "cooldown_seconds": 600
+    },
+    {
+      "id": "check_phone",
+      "source": "新随机动作/看手机.mp4",
+      "frames": [
+        0,
+        193
+      ],
+      "label": "看手机",
+      "label_en": "Check phone",
+      "label_ja": "スマートフォンを見る",
+      "weight": 2,
+      "cooldown_seconds": 900
+    },
+    {
+      "id": "take_notes",
+      "source": "新随机动作/记笔记.mp4",
+      "frames": [
+        0,
+        193
+      ],
+      "label": "记笔记",
+      "label_en": "Take notes",
+      "label_ja": "ノートを取る",
+      "weight": 3,
+      "cooldown_seconds": 480
+    }
+  ],
+  "voice": {
+    "source": "回复消息.mp4",
+    "frames": [
+      0,
+      84,
+      240,
+      361
+    ],
+    "seam_frames": 8
+  },
+  "call": {
+    "source": "视频通话镜头推拉待机.mp4",
+    "frames": [
+      0,
+      96,
+      240,
+      361
+    ],
+    "seam_frames": 8,
+    "idle": {
+      "source": "processed/lily_call_full_clean.mp4",
+      "frames": [
+        0,
+        241
+      ],
+      "seam_frames": 0,
+      "crf": 10
+    }
+  },
+  "away": {
+    "source": "接电话和回来.mp4",
+    "frames": [
+      0,
+      168,
+      361
+    ],
+    "idle_frames": [
+      144,
+      168
+    ],
+    "seam_frames": 4
+  },
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "recording_feedback_event": "smile",
+  "references": [
+    {
+      "source": "人物卡.png",
+      "output": "lily_character_card.png"
+    },
+    {
+      "source": "普通循环母图.png",
+      "output": "lily_scene_reference.png"
+    },
+    {
+      "source": "回复语音消息.png",
+      "output": "lily_voice_reference.png"
+    },
+    {
+      "source": "视频通话.png",
+      "output": "lily_video_reference.png"
+    }
+  ],
+  "location": "LILY_STUDY",
+  "call_full_preprocessing": {
+    "recipe": "scripts/recipes/lily-call-full.json",
+    "sha256": "ef665f7025ed4c21645a26852e5c7581aec4c53e43b21e9bcd6b9838dd39caa1",
+    "builder": "scripts/prepare_lily_call_full.py"
+  },
+  "ap_version_min": "1.7.2",
+  "boot": {
+    "greeting_simple": "show_dress"
+  }
+}

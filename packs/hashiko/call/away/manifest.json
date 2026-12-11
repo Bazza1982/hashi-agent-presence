@@ -1,0 +1,78 @@
+{
+  "catalogue_version": 1,
+  "status": "prepared_only",
+  "runtime_binding": "pending",
+  "notes": [
+    "AP-native phone preview and real phone events reuse these same clips.",
+    "Idle preserves the existing frozen-seat behavior; no new motion was invented."
+  ],
+  "purpose": "call_idle_asset_library",
+  "phases": {
+    "day": {
+      "id": "call.idle.day",
+      "phase": "day",
+      "path": "clips/hashiko_away_idle_day.mp4",
+      "sha256": "d97b65192d83f3d4accc9996a305f5fa5b18a2a13f106b926fcc241ba46e4ba2",
+      "source": "events/hashiko_event_answer_video_call.mp4",
+      "source_sha256": "af1fe8e8e3bcc6ad3aa008eb48a5bf1b9696a6be802340f4128cb720d84eca26",
+      "source_frames": [
+        360,
+        361
+      ],
+      "video_frames": 48,
+      "duration_seconds": 2,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "loop": true,
+      "muted": true,
+      "processing": {
+        "video": "hold the original departure's final frame",
+        "audio": "digital silence"
+      },
+      "poster": "posters/hashiko_away_idle_day_first.png",
+      "poster_sha256": "a83d7a282561d7a50020ff94991481551743e33d55059d0f0dcf4e98993a3e92",
+      "end_poster": "posters/hashiko_away_idle_day_last.png",
+      "end_poster_sha256": "de03d9e1ec4a78d0cfa7d3cb400850e514e1876387790f0bdb50b81cd51f99d8",
+      "videotts_reference": "references/hashiko_away_idle_day_512.png",
+      "reference_sha256": "77d51aa338308a3de343c8a376873fc8abd34db6a01b4e0f99f7e442b7defb1a",
+      "reference_size": [
+        512,
+        288
+      ]
+    },
+    "night": {
+      "id": "call.idle.night",
+      "phase": "night",
+      "path": "clips/hashiko_away_idle_night.mp4",
+      "sha256": "c6e71107d2ae6667c9f127bda284ccd1f900ed36aaa2559d1b89efc491d774c1",
+      "source": "events/hashiko_event_answer_video_call_night.mp4",
+      "source_sha256": "ce7ee01152bc953c5d758f1933fb62f064ce0a947244ab4e123c977d7fddd50e",
+      "source_frames": [
+        249,
+        250
+      ],
+      "video_frames": 48,
+      "duration_seconds": 2,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "loop": true,
+      "muted": true,
+      "processing": {
+        "video": "hold the original departure's final frame",
+        "audio": "digital silence"
+      },
+      "poster": "posters/hashiko_away_idle_night_first.png",
+      "poster_sha256": "4865e8b492202bbe35b50b70fa5d5d8b9e76e7d8084071733a56ad67f57c3272",
+      "end_poster": "posters/hashiko_away_idle_night_last.png",
+      "end_poster_sha256": "6ff78feede0c20e3e31aed42db3b213ee4fa3f109993a95fad131cdd507a2e89",
+      "videotts_reference": "references/hashiko_away_idle_night_512.png",
+      "reference_sha256": "cf24db135759b3352a7795912ac6c2338cf3f95e749666aeefa9593e6f9bcfd8",
+      "reference_size": [
+        512,
+        288
+      ]
+    }
+  }
+}

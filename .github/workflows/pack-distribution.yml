@@ -1,0 +1,25 @@
+name: Pack distribution boundary
+'on':
+  push:
+    branches:
+    - main
+  pull_request: null
+jobs:
+  private-pack-guard:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: 'false'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Check tracked files and local-only pack policy
+      run: python -B scripts/pack_distribution.py check
+    - name: Exercise Git preservation and public export boundaries
+      run: python -B scripts/test_pack_distribution.py
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read

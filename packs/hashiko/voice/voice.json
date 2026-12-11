@@ -1,0 +1,64 @@
+{
+  "schema": "ap-voice/1.1",
+  "default_voice": "hashiko_default",
+  "voices": [
+    {
+      "id": "hashiko_default",
+      "engine": "reserved",
+      "params": { "pitch": 1.0, "rate": 1.0 },
+      "lines": {
+        "greeting": {
+          "zh": ["早上好～", "我在哦。"],
+          "en": ["Good morning~", "I'm here."],
+          "ja": ["おはよう～", "いるよ。"]
+        },
+        "event.smile_at_viewer": {
+          "zh": ["怎么啦？"],
+          "en": ["Yes?"],
+          "ja": ["なあに？"]
+        },
+        "event.drink_water": {
+          "zh": ["有点口渴。"],
+          "en": ["Just some water."],
+          "ja": ["のど乾いた。"]
+        },
+        "device.ptt_started": {
+          "zh": ["我在听。"],
+          "en": ["I'm listening."],
+          "ja": ["聞いてるよ。"]
+        },
+        "device.text_submitted": {
+          "zh": ["记下来了。"],
+          "en": ["Noted."],
+          "ja": ["メモしたよ。"]
+        },
+        "phase.changed.night": {
+          "zh": ["天黑了呀。"],
+          "en": ["It's dark already."],
+          "ja": ["もう夜だね。"]
+        },
+        "phase.changed.day": {
+          "zh": ["早呀～"],
+          "en": ["Good morning~"],
+          "ja": ["朝だよ～"]
+        }
+      }
+    }
+  ],
+  "speak": {
+    "day": {
+      "clip": "clips/hashiko_speak_day.mp4",
+      "loop_from": 5.75,
+      "audio_lead_seconds": 3.0,
+      "loop_to": 10.25,
+      "max_loop_seconds": 600
+    },
+    "night": {
+      "clip": "clips/hashiko_speak_night.mp4",
+      "loop_from": 3.75,
+      "audio_lead_seconds": 0.0,
+      "loop_to": 9.0,
+      "max_loop_seconds": 600
+    }
+  }
+}

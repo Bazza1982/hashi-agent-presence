@@ -1,0 +1,26 @@
+{
+  "schema": "ap-pack/1.1",
+  "id": "apty",
+  "version": "1.0.0",
+  "ap_version_min": "1.8.1",
+  "kind": "simple",
+  "extends": null,
+  "name": {
+    "zh": "能仔",
+    "en": "Apty",
+    "ja": "アプティ"
+  },
+  "location": "APTY_LAB",
+  "description": {
+    "zh": "悬浮机器人能仔的实验室休眠场景，含打招呼与加速喷气动作；启动先打招呼，再恢复待机。",
+    "en": "Apty's laboratory standby scene with greeting and jet-boost actions; greeting plays first on entry.",
+    "ja": "浮遊ロボット・アプティの研究室待機シーン。起動時の挨拶とジェット噴射アクションを収録。"
+  },
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "boot": {
+    "greeting_simple": "greet"
+  }
+}

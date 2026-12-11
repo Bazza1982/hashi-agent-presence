@@ -1,0 +1,17 @@
+{
+  "zh": {
+    "menu.preview.call.full.simple": "完整流程：走近 → 待机 → 返回场景",
+    "menu.preview.call.enter.simple": "进入通话 · 走近镜头",
+    "menu.preview.call.exit.simple": "结束通话 · 返回场景"
+  },
+  "en": {
+    "menu.preview.call.full.simple": "Full sequence: approach → wait → return to scene",
+    "menu.preview.call.enter.simple": "Enter call · approach camera",
+    "menu.preview.call.exit.simple": "End call · return to scene"
+  },
+  "ja": {
+    "menu.preview.call.full.simple": "一連の流れ：近づく → 待機 → シーンに戻る",
+    "menu.preview.call.enter.simple": "通話開始 · カメラに近づく",
+    "menu.preview.call.exit.simple": "通話終了 · シーンに戻る"
+  }
+}

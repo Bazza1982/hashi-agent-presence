@@ -1,0 +1,188 @@
+{
+  "schema": "ap-simple-recipe/1",
+  "id": "pudding",
+  "version": "1.0.2",
+  "ap_version_min": "1.8.1",
+  "name": {
+    "zh": "布丁",
+    "en": "Pudding",
+    "ja": "プリン"
+  },
+  "location": "PLANET_EARTH",
+  "authors": [
+    "Barry Li"
+  ],
+  "license": "Barry Li original runtime character assets: public redistribution permitted for this release. Third-party terms remain in effect.",
+  "sources": [
+    {
+      "path": "主循环母图.png",
+      "sha256": "ef4f0a3328219cb964b39248dad353c76792e0788abc10fd48e6f7127e39185b"
+    },
+    {
+      "path": "人物卡.png",
+      "sha256": "4912cad23b251bbd05af7b1fdecdabc08ac62f1af6a812bf5cf5ec09d85632a9"
+    },
+    {
+      "path": "母图主循环.mp4",
+      "sha256": "b2a4aeb653ece09189bbef67378bef0acdb7650a3ebfcd61efffe968aabaf1d2"
+    },
+    {
+      "path": "视频通话.png",
+      "sha256": "7484ad6491335f2f327347af0e1b27d71275f521653e4eae1bd0e0e710a1347e"
+    },
+    {
+      "path": "视频通话开始.mp4",
+      "sha256": "6467eda9847b68a28d9d7077a83d4c66b01c26c56e9364de608aa57e2b418aac"
+    },
+    {
+      "path": "视频通话待机循环.mp4",
+      "sha256": "f761eb585dab9772f701da1a72bc31cd21c65fb500c143d2d5b85eee2057e546"
+    },
+    {
+      "path": "打招呼.mp4",
+      "sha256": "8b57a9ea6ba4bf7d3315d873562f759325c68405042abf13c87a642238ed7c59"
+    }
+  ],
+  "scene": {
+    "source": "母图主循环.mp4",
+    "frames": [
+      0,
+      240
+    ],
+    "seam_frames": 8,
+    "crf": 16,
+    "purr_breath_envelope": {
+      "method": "purr_breath_envelope/1",
+      "quiet_floor": 0.055,
+      "loop_edge_fade_ms": 25,
+      "profile_positions": [
+        0,
+        0.11,
+        0.3,
+        0.49,
+        0.62,
+        0.73,
+        0.85,
+        1
+      ],
+      "profile_levels": [
+        0,
+        0.35,
+        0.84,
+        1,
+        0.42,
+        0.12,
+        0.27,
+        0
+      ],
+      "breaths": [
+        {
+          "start_seconds": 0.32,
+          "duration_seconds": 1.85,
+          "strength": 0.95
+        },
+        {
+          "start_seconds": 3.36,
+          "duration_seconds": 1.72,
+          "strength": 0.8
+        },
+        {
+          "start_seconds": 6.74,
+          "duration_seconds": 1.97,
+          "strength": 0.9
+        }
+      ]
+    }
+  },
+  "call": {
+    "enter": {
+      "source": "视频通话开始.mp4",
+      "frames": [
+        0,
+        240
+      ],
+      "crf": 16,
+      "end_blend_frames": 8
+    },
+    "idle": {
+      "source": "视频通话待机循环.mp4",
+      "frames": [
+        0,
+        240
+      ],
+      "seam_frames": 8,
+      "crf": 16
+    },
+    "exit": {
+      "method": "cross_dissolve",
+      "from": "call_idle_first",
+      "to": "scene_first",
+      "frames": 24,
+      "crf": 16
+    }
+  },
+  "periodic": [
+    {
+      "id": "greet",
+      "label": "打招呼",
+      "label_en": "Greeting",
+      "label_ja": "ごあいさつ",
+      "source": "打招呼.mp4",
+      "frames": [
+        0,
+        240
+      ],
+      "crf": 16,
+      "edge_blend_frames": 8,
+      "audio_fade_seconds": 0.02,
+      "weight": 1,
+      "cooldown_seconds": 1800,
+      "min_interval_seconds": 240,
+      "max_interval_seconds": 600
+    }
+  ],
+  "phone": false,
+  "voice_reply_animation": false,
+  "references": [
+    {
+      "source": "人物卡.png",
+      "output": "character_card.png"
+    },
+    {
+      "source": "主循环母图.png",
+      "output": "scene_reference.png"
+    },
+    {
+      "source": "视频通话.png",
+      "output": "call_reference.png"
+    }
+  ],
+  "notes": [
+    "Frame ends are exclusive. Keep HASHI scene signage intact.",
+    "No reverse walking: call return is a generated one-second dissolve, not a supplied return action.",
+    "The visual character card does not configure or switch the HASHI Agent.",
+    "The supplied greeting is both a periodic action and the shared startup/pack-switch first action.",
+    "No day/night, phone/away or independent reply-animation assets.",
+    "The base purr uses a non-uniform three-breath envelope, soft low-level rests and a 25ms loop-edge fade. Other audio is unchanged."
+  ],
+  "i18n": {
+    "zh": {
+      "menu.preview.call.full.simple": "完整流程：走近 → 待机 → 返回场景",
+      "menu.preview.call.enter.simple": "进入通话 · 走近镜头",
+      "menu.preview.call.exit.simple": "结束通话 · 返回场景"
+    },
+    "en": {
+      "menu.preview.call.full.simple": "Full sequence: approach → wait → return to scene",
+      "menu.preview.call.enter.simple": "Enter call · approach camera",
+      "menu.preview.call.exit.simple": "End call · return to scene"
+    },
+    "ja": {
+      "menu.preview.call.full.simple": "一連の流れ：近づく → 待機 → シーンに戻る",
+      "menu.preview.call.enter.simple": "通話開始 · カメラに近づく",
+      "menu.preview.call.exit.simple": "通話終了 · シーンに戻る"
+    }
+  },
+  "boot": {
+    "greeting_simple": "greet"
+  }
+}

@@ -1,0 +1,32 @@
+# Normalize line endings: store LF, check out CRLF on Windows
+* text=auto
+
+# Source & text files
+*.cs     text eol=crlf
+*.xaml   text eol=crlf
+*.csproj text eol=crlf
+*.sln    text eol=crlf
+*.json   text eol=crlf
+*.md     text eol=crlf
+*.ps1    text eol=crlf
+*.py     text eol=crlf
+*.html   text eol=crlf
+*.css    text eol=crlf
+*.js     text eol=crlf
+.gitignore     text eol=crlf
+.gitattributes text eol=crlf
+
+# Binary assets (never diff, never renormalize)
+*.mp4  filter=lfs diff=lfs merge=lfs -text
+*.mp3  filter=lfs diff=lfs merge=lfs -text
+*.wav  filter=lfs diff=lfs merge=lfs -text
+*.png  filter=lfs diff=lfs merge=lfs -text
+*.jpg  filter=lfs diff=lfs merge=lfs -text
+*.jpeg filter=lfs diff=lfs merge=lfs -text
+*.webp filter=lfs diff=lfs merge=lfs -text
+*.gif  filter=lfs diff=lfs merge=lfs -text
+*.ico  filter=lfs diff=lfs merge=lfs -text
+*.exe  binary
+*.dll  binary
+*.pdf  binary
+*.zip  binary

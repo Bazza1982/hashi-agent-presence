@@ -1,0 +1,16 @@
+{
+  "schema": "ap-voice/1.1",
+  "default_voice": "hashi_managed",
+  "voices": [
+    {
+      "id": "hashi_managed",
+      "engine": "reserved",
+      "params": {
+        "pitch": 1,
+        "rate": 1
+      },
+      "lines": {}
+    }
+  ],
+  "speak": {}
+}

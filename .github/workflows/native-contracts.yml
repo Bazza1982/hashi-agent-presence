@@ -1,0 +1,94 @@
+name: Native caption and bridge contracts
+'on':
+  pull_request: {}
+  push:
+    branches:
+    - main
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run all retained checks for a stable major/cross-domain candidate
+        type: boolean
+        required: false
+        default: true
+permissions:
+  contents: read
+jobs:
+  ci-plan:
+    name: Select necessary checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.scope.outputs.native }}
+      pack: ${{ steps.scope.outputs.pack }}
+      full: ${{ steps.scope.outputs.full }}
+      linux_os: ${{ steps.scope.outputs.linux_os }}
+      python_versions: ${{ steps.scope.outputs.python_versions }}
+      node_versions: ${{ steps.scope.outputs.node_versions }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: 'false'
+        fetch-depth: 0
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Verify selection and failure contracts
+      run: python -B -m unittest discover -s .github -p test_ci_plan.py -q
+    - name: Select checks from actual impact
+      id: scope
+      run: python .github/ci_plan.py plan
+  native-contracts:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      env:
+        GIT_CONFIG_COUNT: '1'
+        GIT_CONFIG_KEY_0: lfs.fetchinclude
+        GIT_CONFIG_VALUE_0: src/Hashiko/Assets/AgentPresence.ico
+      with:
+        lfs: 'true'
+        persist-credentials: 'false'
+        fetch-depth: 0
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Native caption ownership and scope recovery
+      run: dotnet run --project tests/CaptionTests/CaptionTests.csproj -c Release
+    - name: Workbench broker, release, expiry and call presentation contracts
+      run: |
+        dotnet run --project tests/WorkbenchBridgeTests/WorkbenchBridgeTests.csproj -c Release
+        dotnet run --project tests/CallAnimationStateTests/CallAnimationStateTests.csproj -c Release
+        node scripts/test_call_video.js
+    - name: Native communicator layout, input and shared menu preferences
+      run: |
+        dotnet run --project tests/InteractionDeviceTests/InteractionDeviceTests.csproj -c Release -- --ui-layout
+        dotnet run --project tests/InteractionDeviceTests/InteractionDeviceTests.csproj -c Release
+        dotnet run --project tests/TrayMenuTests/TrayMenuTests.csproj -c Release
+        dotnet run --project tests/QuickControlsTests/QuickControlsTests.csproj -c Release
+    needs:
+    - ci-plan
+    if: ${{ needs.ci-plan.result == 'success' && needs.ci-plan.outputs.native == 'true' }}
+  ci-result:
+    name: Native caption and bridge contracts result
+    if: ${{ always() }}
+    needs:
+    - ci-plan
+    - native-contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: 'false'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Require actual success of every selected check
+      env:
+        CI_NEEDS: ${{ toJSON(needs) }}
+      run: python .github/ci_plan.py summary --jobs '{"native-contracts":"native"}'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true

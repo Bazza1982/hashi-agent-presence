@@ -1,0 +1,69 @@
+{
+  "schema_version": "ap-events/1.0",
+  "events": [
+    {
+      "id": "deep_breath",
+      "label": "舒展呼吸",
+      "label_en": "Deep breath",
+      "label_ja": "深呼吸",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 240,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "deep_breath"
+        }
+      ]
+    },
+    {
+      "id": "look_down",
+      "label": "低头看看",
+      "label_en": "Glance down",
+      "label_ja": "手元を見る",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "look_down"
+        }
+      ]
+    },
+    {
+      "id": "look_up",
+      "label": "抬眼出神",
+      "label_en": "Look up",
+      "label_ja": "目線を上げる",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "look_up"
+        }
+      ]
+    },
+    {
+      "id": "rest_eyes",
+      "label": "闭眼小憩",
+      "label_en": "Rest eyes",
+      "label_ja": "目を休める",
+      "phase": "simple",
+      "kind": "periodic",
+      "weight": 1,
+      "cooldown_seconds": 180,
+      "clips": [
+        {
+          "id": "main",
+          "sequence": "rest_eyes"
+        }
+      ]
+    }
+  ]
+}
