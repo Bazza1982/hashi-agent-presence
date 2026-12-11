@@ -471,11 +471,9 @@ API 身份验证与客户端用法沿用 [Python 客户端说明](../clients/REA
 
 Kai P0 的三张图、四槽 6.14 秒眨眼循环是历史原型，不代表当前协议只能眨眼。Kai P1 的二维变形也不等同于新制作的完整身体表演。Ellie 展示了素材较全时同一协议可承载的更多行为，仍不支持图片视频通话。
 
-工程提供 [Kai 处理配方](../scripts/prepare_kai_lifelike.py) 与 [Ellie 处理配方](../scripts/prepare_ellie_pack.py)。它们是**特定角色的可复现脚本，不是接收任意图片 ZIP 的通用导入器**：
+公开仓库内置的通用检查入口为 [validate_pack](../scripts/validate_pack.py) 与 [validate_frame_pack](../scripts/validate_frame_pack.py)。特定角色（如 Kai、Ellie）的历史内部制作配方不随公开仓库分发，也不作为任意图片 ZIP 的通用导入器：
 
-- Kai 脚本依赖当时的 P0 备份、候选来源路径和角色遮罩；二维变形参数不能直接套用到另一人物。
-- Ellie 脚本依赖已解压的来源树、inspection.json 与 source_checksums.json，不负责从任意原始 ZIP 自动完成前置盘点。
-- 两者的 build 制作候选，verify 检查候选，apply 写入对应角色包，preview 导出离线观看视频。只有准备了相应来源和备份后，才按各制作记录顺序复现；修改新人物应先建立自己的配方、输出目录和遮罩。
-- apply 是部署操作；不要把重跑历史配方当成无副作用的检查，也不要用早期 Kai P0 脚本“刷新”当前 P1 包。
+- 二维变形参数与角色遮罩高度依赖单个角色的素材布局，不能直接套用到另一人物；制作新角色时应按本指南第 2–8 节准备独立素材目录、配方与 `pack.json`。
+- 导入或更新角色包前，务必先运行 `python scripts/validate_pack.py <pack-dir>` 完成离线校验。
 
 协议实现依据：[FramePresentation](../src/Hashiko/Packs/FramePresentation.cs)、[PackLoader](../src/Hashiko/Packs/PackLoader.cs)、[事件调度器](../src/Hashiko/Presence/EventScheduler.cs)；离线检查入口为 [validate_pack](../scripts/validate_pack.py) 及其 [图片校验模块](../scripts/validate_frame_pack.py)。开发实现与历史验收见 [图片模式实现记录](PACK-AUTHORING.md)；本页用于当前制作和部署。

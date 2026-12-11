@@ -145,7 +145,7 @@ python scripts/check_simple_pack.py packs/lily --output tmp/lily-build/asset_aud
 
 Lily 的配方示例涵盖“场景 + 随机动作 + 手机回复 + 视频机位 + 离场电话”。审计器从配方 id 解析该角色的循环文件名，不写死 Lily。--source-pack 和 --receipt 可在安装前审计候选，省略时检查已安装包。若新包缺少其中一类，应按第 4 节直接编写精简声明，或先扩展制作器支持可选项；不要制造空片段来凑数量。
 
-Pudding 是精简声明的实例：使用 `scripts/prepare_pudding_pack.py` 与 `scripts/recipes/pudding-simple.json` 构建，`scripts/check_pudding_pack.py` 审计。1.0.1 收录一个 `phase=simple`、`kind=periodic` 的 `greet` 动作，并以 `boot.greeting_simple=greet` 复用为启动和角色切换后的首个动作；保留 `voice.speak: {}`，不创建 `call/away` 或昼夜场景。通话结束采用明确记录的 1 秒短溶解，不倒放猫咪走路。当前 HAP 1.8.1 在画面显示时要求 speak 素材才能播放回复语音，缺少时应明确说明；隐藏画面时可沿用现有音频直放。命令参数沿用以上 `--pack`、`--workdir`、`--apply` 及候选审计方式，不能把全素材审计器的必需片段列表直接套用到此包。
+Pudding 是精简声明的实例（配方示例见 `scripts/recipes/pudding-simple.json`，可使用公开的 `scripts/prepare_simple_pack.py` 与 `scripts/validate_pack.py` 参照构建与校验）。1.0.1 收录一个 `phase=simple`、`kind=periodic` 的 `greet` 动作，并以 `boot.greeting_simple=greet` 复用为启动和角色切换后的首个动作；保留 `voice.speak: {}`，不创建 `call/away` 或昼夜场景。通话结束采用明确记录的 1 秒短溶解，不倒放猫咪走路。当前 HAP 1.8.1 在画面显示时要求 speak 素材才能播放回复语音，缺少时应明确说明；隐藏画面时可沿用现有音频直放。命令参数沿用以上 `--pack`、`--workdir`、`--apply` 及候选审计方式，不能把全素材审计器的必需片段列表直接套用到此包。
 
 ## 6. 菜单和原生运行验收
 
