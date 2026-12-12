@@ -14,7 +14,7 @@ HASHI 桌伴（HAP）是 HASHI 生态中由角色包驱动的可视化 AI 陪伴
 
 **An open-source ecosystem for human–AI collaboration.**
 
-HASHI Suite brings together four independently maintained projects. People and
+HASHI Suite brings together five independently maintained projects. People and
 AI agents can work in a shared environment while retaining control over their
 own tools, data and infrastructure.
 
@@ -24,10 +24,13 @@ own tools, data and infrastructure.
 | [HASHI Workbench](https://github.com/Bazza1982/hashi-workbench) | Desktop and web workspace for interacting with and managing HASHI Agents | AGPL-3.0-only or optional commercial licence |
 | [HASHI Whiteboard](https://github.com/Bazza1982/Hashi_whiteboard) | Shared task ownership, coordination and handoffs for people and AI agents | MIT |
 | [HASHI Agent Presence](https://github.com/Bazza1982/hashi-agent-presence) | Optional local Windows desktop companion and character-based experience | MIT for original software. Separate character asset terms |
+| [HASHI Sidecar](https://github.com/Bazza1982/Hashi-Sidecar) | Optional standalone Windows System Service (Session 0) bridge for coordinating authorized user-account and elevated administrator tasks | UNLICENSED (public source) |
 
 Start with HASHI for Agent execution or Whiteboard for standalone team
 coordination. Workbench is an independently maintained client; Agent Presence
-is optional. Each project has its own installation instructions, release
+and Sidecar are optional (Sidecar is for Windows System Service deployments that
+need explicit Session 0 to user/administrator task routing). Each project has its
+own installation instructions, release
 status, licence and third-party notices. Source availability follows each
 repository's current publication status.
 
