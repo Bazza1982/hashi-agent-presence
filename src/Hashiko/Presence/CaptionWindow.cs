@@ -181,6 +181,7 @@ public sealed class CaptionWindow : Window
 
         MouseEnter += (_, _) =>
         {
+            if (!IsVisible) return;
             _idle.Stop();
             ShowControls();
             if (_fadingOut || _fadedOut)
@@ -196,7 +197,19 @@ public sealed class CaptionWindow : Window
             if (IsVisible && !_fadingOut)
                 _idle.Start();
         };
-        Closing += (_, e) => { if (!_allowClose) { e.Cancel = true; _idle.Stop(); CloseCaptionRequested?.Invoke(); Hide(); } };
+        Closing += (_, e) =>
+        {
+            if (!_allowClose)
+            {
+                e.Cancel = true;
+                _idle.Stop();
+                CancelFadeOut();
+                _fadedOut = false;
+                HideControls();
+                CloseCaptionRequested?.Invoke();
+                Hide();
+            }
+        };
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) { CloseCaptionRequested?.Invoke(); e.Handled = true; }
@@ -206,13 +219,14 @@ public sealed class CaptionWindow : Window
         Refresh();
     }
 
-    private void ShowControls() => _controls.Visibility = Visibility.Visible;
-    private void HideControls() => _controls.Visibility = Visibility.Collapsed;
+    private void ShowControls() { _controls.Visibility = Visibility.Visible; RepositionSoon(); }
+    private void HideControls() { _controls.Visibility = Visibility.Collapsed; RepositionSoon(); }
 
     private void CancelFadeOut()
     {
         _fadeGeneration++;
         _fadingOut = false;
+        _fade.Stop();
         BeginAnimation(OpacityProperty, null);
     }
 
@@ -227,7 +241,15 @@ public sealed class CaptionWindow : Window
     public void Render(CaptionProjection model, bool enabled)
     {
         _model = model; Refresh();
-        if (!enabled || !model.Visible) { _idle.Stop(); FadeOut(); return; }
+        if (!enabled || !model.Visible)
+        {
+            _idle.Stop();
+            CancelFadeOut();
+            _fadedOut = false;
+            HideControls();
+            if (IsVisible) Hide();
+            return;
+        }
         if (!IsVisible)
         {
             CancelFadeOut();
