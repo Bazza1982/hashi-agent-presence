@@ -40,6 +40,7 @@ public class CompanionWindow : Window
     private bool _placing;
     private bool _iconLayered;
     private IntPtr _wallHost;
+    private IntPtr _displayPowerHandle;
 
     private static DateTime _workerProbeAt;
     private static IntPtr _workerProbeHandle;
@@ -75,6 +76,9 @@ public class CompanionWindow : Window
     /// <summary>Right-click on the Pet form; physical screen point.</summary>
     public event Action<Point>? MenuRequested;
 
+    /// <summary>Windows console display power state changed (false when monitor powers off).</summary>
+    public event Action<bool>? DisplayPowerStateChanged;
+
     public void ApplyLanguage() => Title = Loc.T("app.title");
 
     public CompanionWindow(AppSettings settings)
@@ -100,6 +104,9 @@ public class CompanionWindow : Window
 
             var hwnd = new WindowInteropHelper(this).Handle;
             Native.AddExStyles(hwnd, (long)(Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE));
+            var displayGuid = Native.GUID_CONSOLE_DISPLAY_STATE;
+            _displayPowerHandle = Native.RegisterPowerSettingNotification(
+                hwnd, ref displayGuid, Native.DEVICE_NOTIFY_WINDOW_HANDLE);
         };
         Loaded += (_, _) => _engine.OnHostLoaded();
         IsVisibleChanged += (_, _) =>
@@ -375,6 +382,14 @@ public class CompanionWindow : Window
 
     private IntPtr WndHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (msg == Native.WM_POWERBROADCAST && wParam == (IntPtr)Native.PBT_POWERSETTINGCHANGE &&
+            Native.TryReadConsoleDisplayState(lParam, out var displayState))
+        {
+            var displayOn = !DisplayPowerPolicy.IsDisplayOff(displayState);
+            Dispatcher.BeginInvoke(new Action(() => DisplayPowerStateChanged?.Invoke(displayOn)));
+            return IntPtr.Zero;
+        }
+
         // The Pet window IS the interaction surface in that form: its
         // right-click must open the same menu as the walkie-talkie.
         if (msg == Native.WM_RBUTTONUP && Form == CompanionForm.Pet)
@@ -416,6 +431,11 @@ public class CompanionWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        if (_displayPowerHandle != IntPtr.Zero)
+        {
+            Native.UnregisterPowerSettingNotification(_displayPowerHandle);
+            _displayPowerHandle = IntPtr.Zero;
+        }
         _engine.Dispose();
         if (_wallHost != IntPtr.Zero) { Native.KillWindow(_wallHost); _wallHost = IntPtr.Zero; }
         base.OnClosed(e);

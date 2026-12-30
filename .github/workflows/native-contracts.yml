@@ -60,7 +60,9 @@ jobs:
       run: |
         dotnet run --project tests/WorkbenchBridgeTests/WorkbenchBridgeTests.csproj -c Release
         dotnet run --project tests/CallAnimationStateTests/CallAnimationStateTests.csproj -c Release
+        dotnet run --project tests/DisplayPowerTests/DisplayPowerTests.csproj -c Release
         node scripts/test_call_video.js
+        node scripts/test_wallpaper_wakelock.js
     - name: Native communicator layout, input and shared menu preferences
       run: |
         dotnet run --project tests/InteractionDeviceTests/InteractionDeviceTests.csproj -c Release -- --ui-layout
