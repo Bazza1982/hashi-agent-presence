@@ -380,6 +380,37 @@ const flush = () => new Promise((r) => setImmediate(r));
     h.api.stopSpeak();
   }
 
+  // 3. stopAll() clears stale event-induced pauseBase(true) so subsequent playPhase() resumes wallpaper and audio
+  {
+    const h = harness(htmlPath);
+    h.api.stopAll();
+    h.api.setVolume(0.5);
+    h.api.setScene(0, "https://assets.local/scenes/simple.mp4");
+    h.api.playPhase(0, true, "t-before-stop");
+    await flush();
+    const a0 = h.audioById("b0");
+    check(!h.v.b0.paused && !!a0 && !a0.paused && h.ac().state === "running",
+      "base wallpaper and paired audio start normally before event");
+
+    h.api.playEvent("https://assets.local/events/greet.mp4", false, "ev-before-stop", 1.0, true, false, 0, null);
+    h.api.pauseBase(true);
+    h.api.setPresentationVisible(false);
+    h.api.stopAll();
+    await flush();
+
+    h.api.setPresentationVisible(true);
+    h.api.playPhase(0, true, "t-after-stop");
+    await flush();
+    check(!h.v.b0.paused && h.v.b0.muted === true && h.v.b0.style.display === "block",
+      "stopAll() clears boot.pendingPaused so playPhase() resumes base video playback");
+    check(!a0.paused,
+      "stopAll() followed by playPhase() resumes paired ambient audio");
+    check(h.ac().state === "running",
+      "stopAll() followed by playPhase() restores running AudioContext");
+    check(h.nodes["stage-under"].style.display === "block",
+      "stopAll() followed by playPhase() repaints #stage-under");
+  }
+
   console.log("Wallpaper wake-lock contract: " + checks + " assertions passed.");
 })().catch((err) => {
   console.error(err);

@@ -2764,6 +2764,7 @@
       }
       boot.active = false;
       boot.done = true;
+      boot.pendingPaused = false;
       hideMaster();
       if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
       pauseAllPairedAudio();
