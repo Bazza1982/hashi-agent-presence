@@ -75,6 +75,15 @@ internal static class Program
         }
         finally { Marshal.FreeHGlobal(shortLenPtr); }
 
+        // 4. powercfg /requests parser must reject truncated/unprivileged output instead of false-passing
+        var parsed = ParsePowerRequests("DISPLAY:\nNone.\n\nSYSTEM:\nNone.\n\nEXECUTION:\nNone.\n");
+        Check(parsed.DisplaySection == "None." && parsed.ExecutionSection == "None.",
+            "valid powercfg /requests sections parse cleanly");
+        var rejectedMissing = false;
+        try { ParsePowerRequests("This command requires administrator privileges."); }
+        catch (InvalidOperationException) { rejectedMissing = true; }
+        Check(rejectedMissing, "unprivileged or malformed powercfg output cannot false-pass");
+
         Console.WriteLine($"Display power policy and Win32 broadcast checks: {_checks} assertions passed.");
     }
 
@@ -84,20 +93,12 @@ internal static class Program
         public string? GetStill(Phase phase) => null;
     }
 
-    private static (string DisplaySection, string ExecutionSection, string Raw) QueryPowerRequests()
+    private static (string DisplaySection, string ExecutionSection, string Raw) ParsePowerRequests(string raw)
     {
-        var psi = new ProcessStartInfo("powercfg", "/requests")
-        {
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("failed to start powercfg");
-        var raw = proc.StandardOutput.ReadToEnd();
-        proc.WaitForExit(5000);
-        static string ExtractSection(string text, string heading)
+        static bool TryExtractSection(string text, string heading, out string body)
         {
             var lines = text.Split('\n');
+            var found = false;
             var collecting = false;
             var result = new List<string>();
             foreach (var rawLine in lines)
@@ -107,6 +108,7 @@ internal static class Program
                 {
                     if (string.Equals(line, heading, StringComparison.OrdinalIgnoreCase))
                     {
+                        found = true;
                         collecting = true;
                         continue;
                     }
@@ -117,9 +119,35 @@ internal static class Program
                     result.Add(line);
                 }
             }
-            return string.Join("\n", result);
+            body = string.Join("\n", result);
+            return found;
         }
-        return (ExtractSection(raw, "DISPLAY:"), ExtractSection(raw, "EXECUTION:"), raw);
+        if (!TryExtractSection(raw, "DISPLAY:", out var display) ||
+            !TryExtractSection(raw, "EXECUTION:", out var execution))
+        {
+            throw new InvalidOperationException(
+                "powercfg /requests output did not contain both DISPLAY: and EXECUTION: sections:\n" + raw);
+        }
+        return (display, execution, raw);
+    }
+
+    private static (string DisplaySection, string ExecutionSection, string Raw) QueryPowerRequests()
+    {
+        var psi = new ProcessStartInfo("powercfg", "/requests")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("failed to start powercfg");
+        var raw = proc.StandardOutput.ReadToEnd();
+        var err = proc.StandardError.ReadToEnd();
+        if (!proc.WaitForExit(5000))
+            throw new TimeoutException("powercfg /requests timed out");
+        if (proc.ExitCode != 0)
+            throw new InvalidOperationException($"powercfg /requests failed (exit {proc.ExitCode}): {err}\n{raw}");
+        return ParsePowerRequests(raw);
     }
 
     private static bool HasWebViewRequest(string section) =>

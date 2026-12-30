@@ -115,6 +115,7 @@ function harness(htmlPath = "src/Hashiko/Pipeline/player.html") {
       this.attached = [];
       this.suspends = 0;
       this.resumes = 0;
+      this.bufferSources = [];
       acInstance = this;
     }
     createGain() { return { gain: param(), connect() {}, disconnect() {} }; }
@@ -127,13 +128,18 @@ function harness(htmlPath = "src/Hashiko/Pipeline/player.html") {
     }
     createAnalyser() { return { fftSize: 32, connect() {}, getFloatTimeDomainData() {} }; }
     createBufferSource() {
-      return {
+      const node = {
         buffer: null,
+        started: false,
+        stopped: false,
+        onended: null,
         connect() {},
         disconnect() {},
-        start() {},
-        stop() {},
+        start() { this.started = true; },
+        stop() { this.stopped = true; },
       };
+      this.bufferSources.push(node);
+      return node;
     }
     decodeAudioData() { return Promise.resolve({ duration: 1.5 }); }
     resume() { this.state = "running"; this.resumes++; if (this.onstatechange) this.onstatechange(); return Promise.resolve(); }
@@ -289,6 +295,57 @@ const flush = () => new Promise((r) => setImmediate(r));
     h.api.setPresentationVisible(true);
     await flush();
     check(h.v.b0.paused && a0.paused, "visibility restore never unpauses a user-paused wallpaper");
+
+    // Real beginSpeak() mid-speech hide: AudioContext must stay running until speech completes, then suspend
+    h.api.pauseBase(false);
+    await flush();
+    h.api.beginSpeak(
+      "https://assets.local/voice/intro.mp4",
+      "https://assets.local/voice/loop.mp4",
+      "https://assets.local/voice/outro.mp4",
+      "https://assets.local/__voice/reply.wav",
+      60,
+      "speak-mid-hide",
+      0
+    );
+    await flush(); await flush(); await flush();
+    h.v.sp0.dispatch("ended");
+    await flush();
+    h.v.sp1.present(0.1);
+    await flush();
+    const voiceSrc = h.ac().bufferSources.at(-1);
+    check(!!voiceSrc && voiceSrc.started && h.ac().state === "running",
+      "beginSpeak() starts real voice audio with running AudioContext");
+    h.api.setPresentationVisible(false);
+    await flush();
+    check(h.ac().state === "running",
+      "hiding presentation mid-speech keeps AudioContext running for headless voice continuation");
+    check(h.api.presentationState().audioOnly === true,
+      "hiding presentation mid-speech switches active speech into audio-only mode");
+    check(a0.paused && h.v.sp1.paused,
+      "hiding presentation mid-speech still pauses ambient audio and speak visuals");
+    voiceSrc.onended();
+    await flush();
+    check(h.messages.some((m) => m.type === "voiceended" && m.token === "speak-mid-hide"),
+      "headless continuation emits voiceended when audio finishes");
+    check(h.ac().state === "suspended",
+      "AudioContext suspends once mid-hide speech completes");
+
+    // Silent visual dry-run previewSpeak() with volume=0 must not hold AudioContext running
+    h.api.setPresentationVisible(true);
+    h.api.setVolume(0);
+    await flush();
+    h.api.previewSpeak(
+      "https://assets.local/voice/intro.mp4",
+      "https://assets.local/voice/loop.mp4",
+      "https://assets.local/voice/outro.mp4",
+      2,
+      "preview-silent"
+    );
+    await flush();
+    check(h.ac().state === "suspended",
+      "previewSpeak() visual dry-run stays silent and does not keep AudioContext running");
+    h.api.stopSpeak();
   }
 
   console.log("Wallpaper wake-lock contract: " + checks + " assertions passed.");
