@@ -331,6 +331,38 @@ const flush = () => new Promise((r) => setImmediate(r));
     check(h.ac().state === "suspended",
       "AudioContext suspends once mid-hide speech completes");
 
+    // Display-off during outro animation (after voice audio naturally ended) must finish immediately & suspend AudioContext
+    h.api.setPresentationVisible(true);
+    await flush();
+    h.api.beginSpeak(
+      "https://assets.local/voice/intro.mp4",
+      "https://assets.local/voice/loop.mp4",
+      "https://assets.local/voice/outro.mp4",
+      "https://assets.local/__voice/reply2.wav",
+      60,
+      "speak-outro-hide",
+      0
+    );
+    await flush(); await flush(); await flush();
+    h.v.sp0.dispatch("ended");
+    await flush();
+    h.v.sp1.present(0.1);
+    await flush();
+    const outroVoiceSrc = h.ac().bufferSources.at(-1);
+    outroVoiceSrc.onended(); // voice finished; now in outro animation (sp2)
+    await flush();
+    check(h.v.sp2.style.display === "block" && !h.v.sp2.paused,
+      "natural voice end enters outro animation on sp2");
+    h.api.setPresentationVisible(false);
+    await flush();
+    const outroEnds = h.messages.filter((m) => m.type === "voiceended" && m.token === "speak-outro-hide");
+    check(outroEnds.length === 1,
+      "hiding during outro finishes speech cleanly once instead of hanging forever");
+    check(h.api.presentationState().audioOnly === false,
+      "outro hide clears audioOnly state");
+    check(h.ac().state === "suspended",
+      "outro hide releases AudioContext to suspended");
+
     // Silent visual dry-run previewSpeak() with volume=0 must not hold AudioContext running
     h.api.setPresentationVisible(true);
     h.api.setVolume(0);

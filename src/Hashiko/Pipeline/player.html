@@ -1962,9 +1962,10 @@
         var state = speak;
         state.headless = true; state.voiceFrameArm++;
         if (state.loopTimer) clearTimeout(state.loopTimer);
-        if (state.src && state.voiceStarted) state.src.onended = function () { finishHeadlessVoice(state); };
+        if (state.finished) finishHeadlessVoice(state);
+        else if (state.src && state.voiceStarted) state.src.onended = function () { finishHeadlessVoice(state); };
         else if (state.voiceBuf) playHeadlessVoice(state, ensureSpeakGain());
-        else if (state.finished || !Object.prototype.hasOwnProperty.call(state, "voiceBuf")) finishHeadlessVoice(state);
+        else if (!Object.prototype.hasOwnProperty.call(state, "voiceBuf")) finishHeadlessVoice(state);
       }
       document.querySelectorAll("video").forEach(function (v) {
         // cv2 carries the actual audio/video response; pausing it cuts call audio.
