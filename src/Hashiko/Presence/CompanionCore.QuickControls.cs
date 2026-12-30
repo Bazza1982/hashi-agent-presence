@@ -275,7 +275,7 @@ public partial class CompanionCore
         if (visible && _context == null) { _device.ShowStatus(Loc.T("device.pack_missing"), autoRestore: false); return; }
         if (_companionVisible == visible) return;
         _companionVisible = visible;
-        _window.Engine.SetPresentationVisible(visible);
+        ReconcilePresentationVisibility();
         _device.SetCompanionVisible(visible);
         Reconcile(); UpdateTray(); RenderQuickControls();
         PushBus.Push("presence.changed", PresencePayload());

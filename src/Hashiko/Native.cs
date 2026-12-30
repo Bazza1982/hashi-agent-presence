@@ -20,6 +20,10 @@ public static class Native
     public const int WM_NCHITTEST = 0x0084;
     public const int WM_WINDOWPOSCHANGING = 0x0046;
     public const int WM_RBUTTONUP = 0x0205;
+    public const int WM_POWERBROADCAST = 0x0218;
+    public const int PBT_POWERSETTINGCHANGE = 0x8013;
+    public const uint DEVICE_NOTIFY_WINDOW_HANDLE = 0x00000000;
+    public static readonly Guid GUID_CONSOLE_DISPLAY_STATE = new("6FE69556-704A-47A0-8F24-C28D936FDA47");
     public static readonly IntPtr HTTRANSPARENT = new(-1);
     public const int LWA_ALPHA = 0x2;
     public const int SWP_NOSIZE = 0x0001;
@@ -37,6 +41,32 @@ public static class Native
     public struct RECT
     {
         public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POWERBROADCAST_SETTING
+    {
+        public Guid PowerSetting;
+        public uint DataLength;
+        public byte Data;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr RegisterPowerSettingNotification(IntPtr hRecipient, ref Guid PowerSettingGuid, uint Flags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool UnregisterPowerSettingNotification(IntPtr Handle);
+
+    public static bool TryReadConsoleDisplayState(IntPtr lParam, out int state)
+    {
+        state = 1;
+        if (lParam == IntPtr.Zero) return false;
+        var header = Marshal.PtrToStructure<POWERBROADCAST_SETTING>(lParam);
+        if (header.PowerSetting != GUID_CONSOLE_DISPLAY_STATE || header.DataLength < sizeof(int))
+            return false;
+        var offset = (int)Marshal.OffsetOf<POWERBROADCAST_SETTING>(nameof(POWERBROADCAST_SETTING.Data));
+        state = Marshal.ReadInt32(lParam, offset);
+        return true;
     }
 
 
