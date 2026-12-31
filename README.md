@@ -8,7 +8,9 @@ HASHI 桌伴（HAP）是 HASHI 生态中由角色包驱动的可视化 AI 陪伴
 
 **日本語 — AIの仲間が、もっと身近に。** ハシトモ（HAP）は、キャラクターパッケージを中心とした、視覚的なAIコンパニオンシステムです。昼夜の変化を伴う本格的なシーンから、時間に依存しないシンプルな演出まで対応します。
 
-当前源码的程序版本字段仍为 **1.9.8**；源码已包含此后合入的桌面整合更新。版本字段相同，不代表旧的 1.9.8 安装已采用这些更新。官方名称、三语术语与界面规则见 [品牌规范 v1.1](docs/BRANDING.md)。
+**[v1.10.0](docs/RELEASE_NOTES_v1.10.0.md) · Windows x64 · 源码发行 / Source release**
+
+本版新增悬浮字幕控制条。鼠标移入字幕区域即可显示控件，空闲后字幕会淡出。官方名称、三语术语与界面规则见 [品牌规范 v1.1](docs/BRANDING.md)。
 
 ## HASHI Suite
 
@@ -57,7 +59,7 @@ The original software is available under the [MIT License](LICENSE). Barry Li gr
 | **Kai** | A simplified showcase driven by PNG frame sequences. |
 | **Ellie** | A simplified showcase driven by PNG frame sequences. |
 
-The program builds separately from the packs. A checkout that includes showcase media requires Git LFS to retrieve the actual media files. Run `git lfs pull` after cloning if the media are still LFS pointers. Private packs are excluded from the public distribution.
+Install Git LFS before cloning. The Windows build embeds an icon stored in Git LFS, even when you run without character packs. A full checkout downloads about 407 MiB of LFS objects. Private packs are excluded. See the [Windows quick start](docs/RELEASE_NOTES_v1.10.0.md#windows-quick-start).
 
 ### Design your own pack
 
@@ -102,9 +104,16 @@ Ellie（艾莉 / エリー）使用同一图片模式，提供呼吸眨眼待机
 
 ## 构建、安装与启动
 
-源码构建需要 Windows、.NET 10 SDK 和 WebView2 Runtime，构建目标是 `win-x64`（自包含）。构建脚本查找带 .NET 10 SDK 的本机项目工具链和 PATH，也可以用 -Dotnet 指定便携 dotnet.exe。
+源码构建需要 Windows x64、Git、Git LFS 和 .NET 10 SDK。运行时需要 WebView2 Runtime。程序图标也由 Git LFS 管理，即使只用通讯器也要下载图标。完整媒体与图标约 407 MiB。
+
+首次使用时，在 PowerShell 中运行以下命令。已有仓库可直接进入项目根目录，从 `git lfs pull` 开始。构建脚本会在项目工具目录和 PATH 中查找 .NET 10 SDK，也可以通过 `-Dotnet` 指定便携版 `dotnet.exe`。
 
 ~~~powershell
+git lfs install
+git clone https://github.com/Bazza1982/hashi-agent-presence.git
+cd hashi-agent-presence
+git lfs pull
+git lfs fsck
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 powershell -ExecutionPolicy Bypass -File scripts\Install-Branding.ps1 -Language zh
 dist\AgentPresence.exe
@@ -200,6 +209,6 @@ python -B scripts\pack_distribution.py check
 
 src\Hashiko\ 保留兼容工程命名；Pipeline 负责播放，Presence 负责窗口、交互与调度，Packs 负责角色包，Api 负责本地接口，Branding 负责产品和 Windows 应用身份。
 
-HAP 1.9.8 包含小蕾背景电视及小能左窗的日期、时间、农历与天气组件，以及右键“画中画”的开关、内容选择和“位置与天气…”入口。显示语言跟随现有中／英／日设置，农历只在中文界面显示，英文和日文隐藏；Windows 定位与可选 IP 大致定位均由用户主动选择并经过系统授权，按返回坐标和当地时区查询天气，标注实际报告精度或近似来源。坐标、IP 和当前位置天气缓存保留在内存。电视保留原片玻璃和反光，左窗投影自动匹配日夜基础镜头，其他镜头中隐藏。“系统资源”内容显示整机 CPU、RAM、GPU、VRAM、磁盘活动／读写和 Wi-Fi／以太网吞吐，复用同一位置并与时间天气互斥；仅在可见时采样，多设备轮换，未知或过期数据明确留空。
+桌面组件包括小蕾背景电视及小能左窗的日期、时间、农历与天气组件，以及右键“画中画”的开关、内容选择和“位置与天气…”入口。显示语言跟随现有中／英／日设置，农历只在中文界面显示，英文和日文隐藏；Windows 定位与可选 IP 大致定位均由用户主动选择并经过系统授权，按返回坐标和当地时区查询天气，标注实际报告精度或近似来源。坐标、IP 和当前位置天气缓存保留在内存。电视保留原片玻璃和反光，左窗投影自动匹配日夜基础镜头，其他镜头中隐藏。“系统资源”内容显示整机 CPU、RAM、GPU、VRAM、磁盘活动／读写和 Wi-Fi／以太网吞吐，复用同一位置并与时间天气互斥；仅在可见时采样，多设备轮换，未知或过期数据明确留空。
 
 没有定制图层的角色包自动使用通用画中画，复用相同组件和数据，支持实底／透明背景、顶部把手拖动、位置记忆及重置；小能和小蕾继续优先使用定制图层。通用画中画位于桌面图标和应用窗口下方，不抢焦点；通用角色未设置天气位置时显示本机时间与待设置提示。

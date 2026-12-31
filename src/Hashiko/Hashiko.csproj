@@ -16,7 +16,7 @@
     <SelfContained>false</SelfContained>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <Version>1.9.8</Version>
+    <Version>1.10.0</Version>
     <Product>HASHI Agent Presence</Product>
     <Title>HASHI Agent Presence</Title>
     <Description>Your AI companion, brought to life.</Description>
