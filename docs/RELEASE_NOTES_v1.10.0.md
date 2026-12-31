@@ -6,6 +6,7 @@ Agent Presence is a Windows desktop companion. Launch it on its own to explore t
 
 ## Highlights
 
+- Wallpaper playback now allows Windows to turn off the display according to your power settings.
 - The floating caption window sits near the bottom of the desktop. Hover to reveal controls, expand the text or resume following new captions. Idle captions fade away.
 - Choose a day and night scene with Hashiko, a fixed animated scene with Lily, simpler video loops with Apty and Pudding, or PNG sequences with Kai and Ellie.
 - Use picture-in-picture for the clock, weather or system activity. The available layout depends on the selected pack.

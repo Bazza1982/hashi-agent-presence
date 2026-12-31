@@ -245,6 +245,7 @@ public partial class CompanionCore : IDisposable, IApiHost
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SystemEvents.SessionSwitch += OnSessionSwitch;
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        _window.DisplayPowerStateChanged += OnDisplayPowerStateChanged;
         _window.LayoutChanged += OnWindowLayoutChanged;
         _window.PetMoved += OnPetMoved;
         _device.PositionChanged += OnDeviceMoved;
@@ -540,7 +541,7 @@ public partial class CompanionCore : IDisposable, IApiHost
 
             // events are strictly day/night; the sunset transition is a
             // play-once scene, so it must not be interrupted by an event.
-            if (!_paused && _companionVisible && !CallVideoVisualActive && !_phase.IsPreviewing && EventPhase != null) _scheduler.Tick(DateTime.Now);
+            if (!_paused && EffectivePresentationVisible && !CallVideoVisualActive && !_phase.IsPreviewing && EventPhase != null) _scheduler.Tick(DateTime.Now);
             TickVideoCall();
 
             _healthTick++;
@@ -580,7 +581,7 @@ public partial class CompanionCore : IDisposable, IApiHost
             // after startup; check aggressively for the first minute, then
             // relax to a slow heartbeat
             var healthEvery = _healthTick < 60 ? 2 : 20;
-            if (!_paused && _companionVisible && _healthTick % healthEvery == 0)
+            if (!_paused && EffectivePresentationVisible && _healthTick % healthEvery == 0)
             {
                 _window.HealthCheck();
                 _window.Engine.RefreshGenericPictureInPicturePlacement();
@@ -883,6 +884,7 @@ public partial class CompanionCore : IDisposable, IApiHost
             StopCallPreview("paused", restore: false); AbortVideoCall("paused");
         }
         _paused = p;
+        ReconcilePresentationVisibility();
         if (p)
         {
             _window.Engine.StopAll();
@@ -2809,6 +2811,7 @@ public partial class CompanionCore : IDisposable, IApiHost
         try { SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged; } catch { }
         try { SystemEvents.SessionSwitch -= OnSessionSwitch; } catch { }
         try { SystemEvents.PowerModeChanged -= OnPowerModeChanged; } catch { }
+        try { _window.DisplayPowerStateChanged -= OnDisplayPowerStateChanged; } catch { }
         try { _window.LayoutChanged -= OnWindowLayoutChanged; } catch { }
         try { _window.PetMoved -= OnPetMoved; } catch { }
         try { _device.PositionChanged -= OnDeviceMoved; } catch { }
